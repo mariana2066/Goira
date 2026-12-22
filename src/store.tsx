@@ -1,24 +1,53 @@
-import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { isInvitation, nextAfterSave } from './flow'
 import { translate, type Key } from './i18n'
-import type { AppState, Lang, Member, StyleProfile, Trip } from './types'
+import { go, parseRoute } from './router'
+import { cameFromLetter, client } from './services/client'
+import { NOTHING, hasChanges, joinTrip, mergeTrips, pull, push, same, type Synced } from './services/cloud'
+import type { AppState, Lang, Member, StyleProfile, Trip, User } from './types'
 
 /**
- * Everything lives in this browser until there is a backend.
- * The guest preview has a space of its own, so it never touches the organiser's data.
+ * The browser keeps a working copy, and the server gets the differences a moment after each change.
+ * The guest preview has a space of its own, so it never touches the organiser's data or the server.
  */
 type Space = 'own' | 'guest'
 const KEYS: Record<Space, string> = { own: 'goira:v1', guest: 'goira:guest:v1' }
+const SYNCED_KEY = 'goira:synced:v1'
+const PENDING_KEY = 'goira:pending:v1'
 const EMPTY: AppState = { lang: null, user: null, style: null, trips: [] }
 
-function read(space: Space): AppState {
+function load<T extends object>(key: string, empty: T): T {
   try {
-    const saved = localStorage.getItem(KEYS[space])
-    return saved ? { ...EMPTY, ...(JSON.parse(saved) as Partial<AppState>) } : EMPTY
+    const saved = localStorage.getItem(key)
+    return saved ? { ...empty, ...(JSON.parse(saved) as Partial<T>) } : empty
   } catch {
-    return EMPTY
+    return empty
+  }
+}
+function save(key: string, value: unknown): boolean {
+  try {
+    if (value === null) localStorage.removeItem(key)
+    else localStorage.setItem(key, JSON.stringify(value))
+    return true
+  } catch {
+    // Private mode or a full disk: the app still works until the tab is closed.
+    return false
   }
 }
 
+/** Before there was a server, accounts lived only in the browser. Their trips become drafts that can be saved for real. */
+function read(space: Space): AppState {
+  const state = load(KEYS[space], EMPTY)
+  if (!client || space !== 'own' || !state.user || /^[0-9a-f-]{36}$/.test(state.user.id)) return state
+  const mine = state.trips.filter((x) => !x.members.length || x.members.some((m) => m.id === state.user?.id && m.status === 'owner'))
+  return { ...state, user: null, trips: mine.map((x) => ({ ...x, saved: false, members: [] })) }
+}
+
+/** What the person was doing when they asked for the letter. The link opens in a new tab and picks it up. */
+type Pending = { name: string; trip: string }
+export const rememberPending = (pending: Pending) => save(PENDING_KEY, pending)
+
+type Sync = 'idle' | 'error'
 type Store = {
   state: AppState
   lang: Lang
@@ -28,26 +57,214 @@ type Store = {
   space: Space
   enterGuest: () => void
   leaveGuest: () => void
+  /** False in the one-file preview and in the guest preview: then nothing leaves this browser. */
+  online: boolean
+  /** True while the first answer from the server is on its way. */
+  loading: boolean
+  sync: Sync
+  retry: () => void
+  /** The letter link did not work: it expired, was used, or was opened in another browser. */
+  linkProblem: boolean
+  saveTrip: (trip: Trip, name: string) => Promise<void>
+  signOut: () => Promise<void>
 }
 
 const StoreContext = createContext<Store | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [{ space, state }, setAll] = useState(() => ({ space: 'own' as Space, state: read('own') }))
+  const [all, render] = useState(() => ({ space: 'own' as Space, state: read('own') }))
+  const { space, state } = all
+  // Work with the server goes on between renders and in several tabs at once, so every change starts
+  // from what is written down, not from what this tab showed last, and is written down at once.
+  const current = useRef(all)
+  const written = useRef(false)
+  const newest = useCallback(() => {
+    const { space, state } = current.current
+    return space === 'own' && written.current ? { space, state: read('own') } : { space, state }
+  }, [])
+  const setAll = useCallback((change: (all: { space: Space; state: AppState }) => { space: Space; state: AppState }) => {
+    current.current = change(newest())
+    written.current = save(KEYS[current.current.space], current.current.state)
+    render(current.current)
+  }, [newest])
+  const [sync, setSync] = useState<Sync>('idle')
+  const [account, setAccount] = useState<string | null>(null)
+  const [loading, setLoading] = useState(client !== null)
+  const [linkProblem, setLinkProblem] = useState(false)
+  const online = client !== null && space === 'own'
 
+  // Another tab changed the data, for example the one the letter link has opened.
   useEffect(() => {
-    try {
-      localStorage.setItem(KEYS[space], JSON.stringify(state))
-    } catch {
-      // Private mode or a full disk: the app still works until the tab is closed.
+    const listen = (event: StorageEvent) => {
+      if (event.key !== KEYS.own || current.current.space !== 'own') return
+      current.current = { space: 'own', state: read('own') }
+      written.current = true
+      render(current.current)
     }
-  }, [space, state])
+    window.addEventListener('storage', listen)
+    return () => window.removeEventListener('storage', listen)
+  }, [])
 
-  const update = useCallback<Store['update']>((change) => setAll((all) => ({ ...all, state: change(all.state) })), [])
+  const update = useCallback<Store['update']>((change) => setAll((all) => ({ ...all, state: change(all.state) })), [setAll])
   const updateTrip = useCallback<Store['updateTrip']>(
     (id, change) => update((s) => ({ ...s, trips: s.trips.map((trip) => (trip.id === id ? change(trip) : trip)) })),
     [update],
   )
+
+  // One conversation with the server at a time, in order, and across tabs where the browser can do that.
+  const queue = useRef<Promise<unknown>>(Promise.resolve())
+  const inTurn = useCallback(<T,>(work: () => Promise<T>): Promise<T> => {
+    const result = queue.current.then(() => (navigator.locks ? (navigator.locks.request('goira:server', work) as Promise<T>) : work()))
+    queue.current = result.catch(() => undefined)
+    return result
+  }, [])
+
+  const send = useCallback(async () => {
+    const { space, state } = newest()
+    if (!client || !state.user || space !== 'own') return
+    const base = load<Synced>(SYNCED_KEY, NOTHING)
+    if (!hasChanges(state, base)) return setSync('idle')
+    try {
+      const next = await push(client, state, base)
+      save(SYNCED_KEY, next)
+      setSync('idle')
+      const codes = new Map(next.trips.map((x) => [x.id, x.invite]))
+      if (newest().state.trips.some((x) => x.saved && !x.invite && codes.get(x.id))) {
+        update((s) => ({ ...s, trips: s.trips.map((x) => (x.saved ? { ...x, invite: x.invite ?? codes.get(x.id) } : x)) }))
+      }
+    } catch (error) {
+      console.error(error)
+      setSync('error')
+    }
+  }, [newest, update])
+
+  const receive = useCallback(async (user: User) => {
+    if (!client || current.current.space !== 'own') return
+    const remote = await pull(client, user)
+    const base = load<Synced>(SYNCED_KEY, NOTHING)
+    save(SYNCED_KEY, remote)
+    setAll((all) => {
+      if (all.space !== 'own') return all
+      const { state: s } = all
+      const typed = s.user?.name && s.user.name !== base.name ? s.user.name : null
+      return {
+        ...all,
+        state: {
+          ...s,
+          user: { ...user, name: typed ?? (remote.name || user.name) },
+          style: s.style && !same(s.style, base.style) ? s.style : remote.style,
+          trips: mergeTrips(s.trips, base.trips, remote.trips, user.id),
+        },
+      }
+    })
+  }, [setAll])
+
+  /** Saves a draft under the person's account, or joins them to the trip they were invited to. */
+  const finish = useCallback(
+    async (user: User, trip: Trip) => {
+      if (client && isInvitation(trip)) {
+        const id = await joinTrip(client, trip.invite ?? '', user.name)
+        update((s) => ({ ...s, user, trips: s.trips.filter((x) => x.id !== id) }))
+        await receive(user)
+        // The answers from an earlier trip count for this one too.
+        update((s) => ({ ...s, trips: s.trips.map((x) => (x.id === id ? withMe(x, s, 'joined') : x)) }))
+        return
+      }
+      update((s) => {
+        const signedIn = { ...s, user }
+        const saved = (x: Trip): Trip => ({ ...withMe(x, signedIn, isInvitation(x) ? 'joined' : 'owner'), saved: true })
+        return { ...signedIn, trips: s.trips.map((x) => (x.id === trip.id ? saved(x) : x)) }
+      })
+    },
+    [receive, update],
+  )
+
+  // Sign-in and sign-out, in this tab or in another one.
+  useEffect(() => {
+    if (!client) return
+    const { data } = client.auth.onAuthStateChange((_event, session) => setAccount(session?.user.id ?? null))
+    client.auth.getSession().then(({ data: { session } }) => {
+      if (session) return
+      setLoading(false)
+      if (!cameFromLetter) return
+      // Expired, used, or opened in another browser: offer a new letter where the person left off.
+      const { trip } = load<Pending>(PENDING_KEY, { name: '', trip: '' })
+      const waiting = read('own').trips.some((x) => x.id === trip)
+      window.history.replaceState(null, '', window.location.pathname)
+      setLinkProblem(true)
+      go(waiting ? 'signup' : 'signin', waiting ? trip : '', { replace: true })
+    })
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    if (!client || !account) return
+    const db = client
+    inTurn(async () => {
+      const { data } = await db.auth.getSession()
+      if (!data.session) return
+      // Only the tab the letter has opened finishes the job; the others follow through the storage event.
+      const nothing: Pending = { name: '', trip: '' }
+      const pending = cameFromLetter ? load(PENDING_KEY, nothing) : nothing
+      if (cameFromLetter) save(PENDING_KEY, null)
+      const before = newest().state
+      const known = before.user
+      // Someone else used this browser before: their copy must not end up in this account.
+      if (known && known.id !== account) save(SYNCED_KEY, null)
+      const own = known && known.id !== account ? { ...EMPTY, lang: before.lang, trips: before.trips.filter((x) => !x.saved) } : before
+      if (own !== before) update(() => own)
+      const user = { id: account, email: data.session.user.email ?? '', name: pending.name || own.user?.name || '' }
+      const trip = own.trips.find((x) => x.id === pending.trip && !x.saved)
+      try {
+        await receive(user)
+        const name = user.name || load<Synced>(SYNCED_KEY, NOTHING).name
+        if (trip) {
+          await finish({ ...user, name }, trip)
+          const answered = newest().state.style ?? load<Synced>(SYNCED_KEY, NOTHING).style
+          go(isInvitation(trip) && answered ? 'trip' : nextAfterSave({ ...EMPTY, style: answered }), trip.id, { replace: true })
+        } else if (cameFromLetter && parseRoute(window.location.hash).page === 'start') {
+          go('trips', '', { replace: true })
+        }
+      } catch (error) {
+        console.error(error)
+        if (trip) save(PENDING_KEY, pending)
+        setSync('error')
+      }
+    }).finally(() => setLoading(false))
+  }, [account, finish, inTurn, newest, receive, update])
+
+  useEffect(() => {
+    if (!online || !account || loading) return
+    const timer = setTimeout(() => void inTurn(send), 700)
+    return () => clearTimeout(timer)
+  }, [state, online, account, loading, inTurn, send])
+
+  const refresh = useCallback(
+    () =>
+      inTurn(async () => {
+        const user = newest().state.user
+        if (!user) return
+        await send()
+        try {
+          await receive(user)
+          setSync('idle')
+        } catch (error) {
+          console.error(error)
+          setSync('error')
+        }
+      }),
+    [inTurn, newest, receive, send],
+  )
+
+  // Friends may have changed the plan while this tab was in the background.
+  useEffect(() => {
+    if (!online || !account) return
+    const listen = () => {
+      if (document.visibilityState === 'visible') void refresh()
+    }
+    document.addEventListener('visibilitychange', listen)
+    return () => document.removeEventListener('visibilitychange', listen)
+  }, [online, account, refresh])
 
   const lang = state.lang ?? 'en'
   useEffect(() => {
@@ -62,10 +279,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       update,
       updateTrip,
       space,
-      enterGuest: () => setAll({ space: 'guest', state: EMPTY }),
-      leaveGuest: () => setAll({ space: 'own', state: read('own') }),
+      enterGuest: () => setAll(() => ({ space: 'guest', state: EMPTY })),
+      leaveGuest: () => setAll(() => ({ space: 'own', state: read('own') })),
+      online,
+      loading,
+      sync,
+      retry: () => void refresh(),
+      linkProblem,
+      saveTrip: (trip, name) => inTurn(() => finish({ ...newest().state.user!, name }, trip)),
+      signOut: async () => {
+        await inTurn(send)
+        // Something could not be sent: signing out now would lose it. The error banner says so.
+        if (hasChanges(newest().state, load<Synced>(SYNCED_KEY, NOTHING))) return
+        await client?.auth.signOut({ scope: 'local' })
+        save(SYNCED_KEY, null)
+        update((s) => ({ ...EMPTY, lang: s.lang, trips: s.trips.filter((x) => !x.saved) }))
+      },
     }),
-    [state, lang, update, updateTrip, space],
+    [state, lang, update, updateTrip, setAll, newest, space, online, loading, sync, refresh, linkProblem, inTurn, finish, send],
   )
   return <StoreContext value={store}>{children}</StoreContext>
 }

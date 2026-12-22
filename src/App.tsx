@@ -18,7 +18,7 @@ import { useStore } from './store'
 const NEEDS_ACCOUNT: Page[] = ['style', 'bookings', 'review', 'friends', 'trip']
 
 export function App() {
-  const { state, lang, t } = useStore()
+  const { state, lang, t, loading } = useStore()
   const hash = useHash()
   const { page, id } = parseRoute(hash)
   const view = state.lang ? hash : 'language'
@@ -35,10 +35,18 @@ export function App() {
 
   if (!state.lang) return <Language />
   if (page === 'join') return <Join code={id} />
+  if (page === 'signin') return <SignUp key="signin" />
   if (page === 'trips' || (page === 'start' && state.trips.length > 0)) return <Trips />
   if (page === 'new' || page === 'start') return <TripForm key="new" />
 
   const trip = state.trips.find((x) => x.id === id)
+  if (!trip && loading) {
+    return (
+      <Layout>
+        <Title>{t('app.loading')}</Title>
+      </Layout>
+    )
+  }
   if (!trip) {
     return (
       <Layout>
@@ -48,7 +56,11 @@ export function App() {
       </Layout>
     )
   }
-  if (page === 'signup' || (NEEDS_ACCOUNT.includes(page) && (!state.user || !trip.saved))) return <SignUp key={id} trip={trip} />
+  if (page === 'signup' || (NEEDS_ACCOUNT.includes(page) && (!state.user || !trip.saved))) {
+    // The letter link has already saved the trip, perhaps in another tab.
+    if (state.user && trip.saved) return <TripSpace key={id} trip={trip} />
+    return <SignUp key={id} trip={trip} />
+  }
   switch (page) {
     case 'edit': return <TripForm key={id} trip={trip} />
     case 'style': return <Style key={id} trip={trip} />

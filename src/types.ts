@@ -73,6 +73,8 @@ export type Booking = {
 export type Trip = TripParams & {
   id: string
   saved: boolean
+  /** The invitation code from the server: the owner's own, or the one a guest came with. */
+  invite?: string
   draft: Draft
   members: Member[]
   bookings: Booking[]

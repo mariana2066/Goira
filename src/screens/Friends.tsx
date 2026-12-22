@@ -12,14 +12,15 @@ import type { Trip } from '../types'
 
 /** ON-07. */
 export function Friends({ trip }: { trip: Trip }) {
-  const { t, updateTrip, enterGuest } = useStore()
+  const { t, updateTrip, enterGuest, online } = useStore()
   const [copied, setCopied] = useState<'yes' | 'failed' | null>(null)
   const [name, setName] = useState('')
   const [error, setError] = useState<Key | null>(null)
   const linkRef = useRef<HTMLInputElement>(null)
 
-  const code = encodeInvite(trip)
-  const link = `${window.location.href.split('#')[0]}${href('join', code)}`
+  // The server makes the code when the trip is saved, a moment after sign-up.
+  const code = online ? trip.invite : encodeInvite(trip)
+  const link = code ? `${window.location.href.split('#')[0]}${href('join', code)}` : ''
 
   async function copy() {
     try {
@@ -49,8 +50,8 @@ export function Friends({ trip }: { trip: Trip }) {
         <Field label={t('invite.link')} hint={t('invite.linkHint')}>
           {(ids) => (
             <div className="inline-form">
-              <input {...ids} ref={linkRef} className="input" readOnly value={link} onFocus={(e) => e.target.select()} />
-              <Button variant="secondary" icon={Copy} onClick={copy}>{t('invite.copy')}</Button>
+              <input {...ids} ref={linkRef} className="input" readOnly value={link} placeholder={t('invite.preparing')} onFocus={(e) => e.target.select()} />
+              <Button variant="secondary" icon={Copy} disabled={!code} onClick={copy}>{t('invite.copy')}</Button>
             </div>
           )}
         </Field>
@@ -58,7 +59,7 @@ export function Friends({ trip }: { trip: Trip }) {
           {copied && <Alert tone={copied === 'yes' ? 'success' : 'warning'}>{t(copied === 'yes' ? 'invite.copied' : 'invite.copyFail')}</Alert>}
         </div>
         <div>
-          <Button variant="ghost" icon={Eye} onClick={() => { enterGuest(); go('join', code) }}>{t('invite.preview')}</Button>
+          <Button variant="ghost" icon={Eye} disabled={!code} onClick={() => { enterGuest(); go('join', code) }}>{t('invite.preview')}</Button>
         </div>
       </section>
       <section className="card stack" aria-labelledby="who">

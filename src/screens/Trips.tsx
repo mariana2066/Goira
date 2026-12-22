@@ -8,7 +8,7 @@ import { href } from '../router'
 import { useStore } from '../store'
 
 export function Trips() {
-  const { state, t, lang, update } = useStore()
+  const { state, t, lang, update, online, signOut } = useStore()
   const [asking, setAsking] = useState(false)
   const hasData = state.trips.length > 0 || state.user !== null
   return (
@@ -40,7 +40,19 @@ export function Trips() {
           })}
         </ul>
       )}
-      {hasData && (
+      {online && (
+        <div className="reset">
+          {state.user ? (
+            <>
+              <p>{t('home.signedIn', { email: state.user.email })}</p>
+              <Button variant="ghost" onClick={() => void signOut()}>{t('home.signOut')}</Button>
+            </>
+          ) : (
+            <LinkButton variant="ghost" href={href('signin')}>{t('home.signIn')}</LinkButton>
+          )}
+        </div>
+      )}
+      {hasData && !(online && state.user) && (
         <div className="reset">
           {asking ? (
             <>

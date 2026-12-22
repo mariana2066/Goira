@@ -1,5 +1,5 @@
 import { CalendarClock, CheckCircle2, ListTodo, MessagesSquare, Wallet } from 'lucide-react'
-import { useMemo } from 'react'
+import { useEffect, useState } from 'react'
 import { Layout } from '../components/Layout'
 import { Alert, Button, LinkButton, Title } from '../components/ui'
 import { destinationName } from '../lib/destinations'
@@ -8,12 +8,43 @@ import { decodeInvite } from '../lib/invite'
 import { formatDate, formatRange } from '../lib/dates'
 import { budgetTotals, formatMoney } from '../lib/money'
 import { go, href } from '../router'
+import { client } from '../services/client'
+import { getInvite, isInviteCode } from '../services/cloud'
 import { useStore } from '../store'
+import type { Trip } from '../types'
 
 /** ON-08. Readable without an account. */
 export function Join({ code }: { code: string }) {
-  const { state, t, lang, update } = useStore()
-  const trip = useMemo(() => decodeInvite(code), [code])
+  const { state, t, lang, update, online, saveTrip } = useStore()
+  const db = isInviteCode(code) ? client : null
+  // Copies inside the link are only for the versions without a server.
+  const [found, setFound] = useState<Trip | null | 'loading' | 'failed'>(() => (db ? 'loading' : client ? null : decodeInvite(code)))
+  const [attempt, setAttempt] = useState(0)
+  const [joining, setJoining] = useState<'no' | 'yes' | 'failed'>('no')
+
+  useEffect(() => {
+    if (!db) return
+    let current = true
+    getInvite(db, code).then(
+      (result) => current && setFound(result),
+      () => current && setFound('failed'),
+    )
+    return () => {
+      current = false
+    }
+  }, [db, code, attempt])
+
+  if (found === 'loading' || found === 'failed') {
+    return (
+      <Layout>
+        <Title>{t(found === 'loading' ? 'app.loading' : 'app.offline')}</Title>
+        {found === 'failed' && (
+          <Button variant="primary" size="l" onClick={() => { setFound('loading'); setAttempt(attempt + 1) }}>{t('app.retry')}</Button>
+        )}
+      </Layout>
+    )
+  }
+  const trip = found
 
   if (!trip) {
     return (
@@ -34,7 +65,17 @@ export function Join({ code }: { code: string }) {
   const totals = budgetTotals(trip)
   const inviter = trip.members[0]?.name
 
-  function join() {
+  async function join() {
+    if (online && state.user?.name) {
+      setJoining('yes')
+      try {
+        await saveTrip({ ...trip!, saved: false }, state.user.name)
+        go(state.style ? 'trip' : 'style', trip!.id)
+      } catch {
+        setJoining('failed')
+      }
+      return
+    }
     update((s) => ({ ...s, trips: [trip!, ...s.trips.filter((x) => x.id !== trip!.id)].map((x) => (x.id === trip!.id ? { ...x, saved: false } : x)) }))
     go('signup', trip!.id)
   }
@@ -85,13 +126,14 @@ export function Join({ code }: { code: string }) {
           </section>
         )}
       </div>
-      <p className="hint">{t('summary.snapshot')}</p>
+      {!db && <p className="hint">{t('summary.snapshot')}</p>}
+      {joining === 'failed' && <Alert tone="error">{t('app.offline')}</Alert>}
       <div className="action-bar">
         {!already && <p className="hint">{t('summary.joinHint')}</p>}
         {already ? (
           <LinkButton variant="primary" size="l" href={href('trip', trip.id)}>{t('invite.finish')}</LinkButton>
         ) : (
-          <Button variant="primary" size="l" onClick={join}>{t('summary.join')}</Button>
+          <Button variant="primary" size="l" disabled={joining === 'yes'} onClick={join}>{t('summary.join')}</Button>
         )}
       </div>
     </Layout>

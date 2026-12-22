@@ -14,6 +14,19 @@ npm run build    # перевірка типів і збірка в dist/
 npx vite build --mode preview   # один HTML-файл у dist-preview/
 ```
 
+Застосунок відкриється на `http://localhost:3000`.
+
+## Supabase
+
+1. Виконайте [`supabase/migrations/20261222143000_onboarding.sql`](supabase/migrations/20261222143000_onboarding.sql) у SQL Editor проєкту Supabase. Один раз.
+2. Скопіюйте `.env.example` у `.env.local` і впишіть адресу проєкту та publishable key.
+
+Без `.env.local` усе працює, але дані лишаються тільки в браузері.
+
+- **Вхід:** посилання в листі, без пароля. Його треба відкрити в тому ж браузері. Вбудована пошта Supabase надсилає 2 листи на годину і лише учасникам команди проєкту, тому для друзів потрібен власний SMTP.
+- **Збереження:** браузер тримає робочу копію, а на сервер ідуть лише зміни (`src/store.tsx`, `src/services/cloud.ts`). Правки друзів підтягуються, коли людина повертається на вкладку. Якщо двоє одночасно змінять план, лишиться пізніша версія.
+- **Доступ:** поїздку бачать і редагують її учасники. Код запрошення бачить лише творець. Бронювання й відвідані місця бачить лише той, хто їх додав. Перевірка правил: `supabase/access.test.sql`.
+
 ## Екрани онбордингу
 
 | Код | Файл | Адреса |
@@ -22,6 +35,7 @@ npx vite build --mode preview   # один HTML-файл у dist-preview/
 | ON-02 Поїздка | `src/screens/TripForm.tsx` | `#new`, `#edit-<trip>` |
 | ON-03 Чернетка плану | `src/screens/DraftPlan.tsx` | `#draft-<trip>` |
 | ON-04 Реєстрація | `src/screens/SignUp.tsx` | `#signup-<trip>` |
+| Вхід без поїздки | `src/screens/SignUp.tsx` | `#signin` |
 | ON-05 Ваш стиль | `src/screens/Style.tsx` | `#style-<trip>` |
 | ON-06 Імпорт бронювань | `src/screens/Bookings.tsx` | `#bookings-<trip>` |
 | ON-06a Перевірка імпорту | `src/screens/Review.tsx` | `#review-<trip>` |
@@ -30,15 +44,10 @@ npx vite build --mode preview   # один HTML-файл у dist-preview/
 
 ## Тимчасові замінники
 
-Бекенд, AI-сервіс, вхід і доступ до пошти ще не обрано, тому їх замінюють локальні модулі.
-
 | Що | Зараз | Де замінити |
 |---|---|---|
 | AI-чернетка | правила й короткий перелік відомих місць | `src/services/draft.ts` |
 | Розпізнавання тексту поїздки | регулярні вирази | `src/lib/parseTrip.ts` |
-| Вхід | ім'я та пошта в цьому браузері, без пароля й перевірки | `src/screens/SignUp.tsx` |
 | Імпорт із пошти | вставлений текст листа або вигадані приклади | `src/services/bookings.ts` |
-| База даних | `localStorage` | `src/store.tsx` |
-| Запрошення | копія поїздки всередині посилання, без синхронізації | `src/lib/invite.ts` |
 
 Кольори, радіуси й тіні в `src/styles/tokens.css` взято з Goira Design System 2.0 у Figma.

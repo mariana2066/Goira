@@ -7,7 +7,7 @@ import type { Lang } from '../types'
 import { Button } from './ui'
 
 function Header() {
-  const { state, t, lang, update, space, leaveGuest } = useStore()
+  const { state, t, lang, update, space, leaveGuest, sync, retry } = useStore()
   return (
     <>
       <a
@@ -35,6 +35,14 @@ function Header() {
           </Button>
         </div>
       )}
+      <div role="status">
+        {sync === 'error' && (
+          <div className="guest-banner">
+            <span>{t('app.syncError')}</span>
+            <Button variant="outline" onClick={retry}>{t('app.retry')}</Button>
+          </div>
+        )}
+      </div>
       <header className="header">
         <a className="logo" href={href('start')} aria-label="Goira">
           goira<span>.</span>

@@ -14,7 +14,7 @@ export function DraftPlan({ trip }: { trip: Trip }) {
   const { state, t, lang, updateTrip } = useStore()
 
   function save() {
-    if (!state.user) return go('signup', trip.id)
+    if (!state.user?.name) return go('signup', trip.id)
     updateTrip(trip.id, (x) => ({ ...withMe(x, state, 'owner'), saved: true }))
     go(nextAfterSave(state), trip.id)
   }
