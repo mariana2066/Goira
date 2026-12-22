@@ -1,4 +1,4 @@
-import { Lock, Plus, X } from 'lucide-react'
+import { Footprints, Landmark, Lock, Moon, Palette, Plus, ShoppingBag, TreePine, Utensils, Waves, X, type LucideIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Layout } from '../components/Layout'
 import { Button, ChipGroup, Title, focusFirstError } from '../components/ui'
@@ -6,6 +6,10 @@ import { textOf } from '../i18n'
 import { go } from '../router'
 import { useStore, withMe } from '../store'
 import { INTERESTS, type BudgetStyle, type Interest, type Pace, type Text, type Trip } from '../types'
+
+const INTEREST_ICONS: Record<Interest, LucideIcon> = {
+  food: Utensils, art: Palette, history: Landmark, nature: TreePine, sea: Waves, active: Footprints, nightlife: Moon, shopping: ShoppingBag,
+}
 
 /** ON-05. The same survey for the person who created the trip and for the invited ones. */
 export function Style({ trip }: { trip: Trip }) {
@@ -71,7 +75,7 @@ export function Style({ trip }: { trip: Trip }) {
           hint={t('style.interestsHint')}
           type="checkbox"
           error={checked && !interests.length ? t('style.interestsError') : undefined}
-          options={INTERESTS.map((value) => ({ value, label: t(`style.interest.${value}`) }))}
+          options={INTERESTS.map((value) => ({ value, label: t(`style.interest.${value}`), icon: INTEREST_ICONS[value] }))}
           selected={interests}
           onToggle={(value) => setInterests(interests.includes(value) ? interests.filter((x) => x !== value) : [...interests, value])}
         />

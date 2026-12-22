@@ -1,5 +1,6 @@
 import { CalendarClock, CheckCircle2, ListTodo, MessagesSquare, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { Hero } from '../components/Hero'
 import { Layout } from '../components/Layout'
 import { Alert, Button, LinkButton, Title } from '../components/ui'
 import { destinationName } from '../lib/destinations'
@@ -82,26 +83,27 @@ export function Join({ code }: { code: string }) {
 
   return (
     <Layout step={{ flow: 'guest', at: 0 }} wide>
-      <div className="hero">
-        <p>{inviter ? t('summary.by', { name: inviter }) : t('summary.byUnknown')}</p>
-        <Title>{t('summary.title', { place: destinationName(trip.destination, lang) })}</Title>
-        <p>{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</p>
-      </div>
+      <Hero
+        destination={trip.destination}
+        above={inviter ? t('summary.by', { name: inviter }) : t('summary.byUnknown')}
+        title={t('summary.title', { place: destinationName(trip.destination, lang) })}
+        below={formatRange(trip.start, trip.end, lang) || t('summary.noDates')}
+      />
       {already && <Alert>{t('summary.already')}</Alert>}
       <div className="summary">
         <section className="card">
-          <h2><CheckCircle2 size={24} strokeWidth={1.75} aria-hidden />{t('summary.decided')}</h2>
+          <h2><span className="icon-tile success"><CheckCircle2 size={24} strokeWidth={1.75} aria-hidden /></span>{t('summary.decided')}</h2>
           {decided.length ? <ul className="bullets">{decided.map((x) => <li key={x.id}>{x.label}</li>)}</ul> : <p>{t('summary.decidedNone')}</p>}
         </section>
         <section className="card">
-          <h2><ListTodo size={24} strokeWidth={1.75} aria-hidden />{t('summary.todo')}</h2>
+          <h2><span className="icon-tile pink"><ListTodo size={24} strokeWidth={1.75} aria-hidden /></span>{t('summary.todo')}</h2>
           <ol className="bullets">
             <li>{t('summary.todo1')}</li>
             <li>{t('summary.todo2')}</li>
           </ol>
         </section>
         <section className="card">
-          <h2><CalendarClock size={24} strokeWidth={1.75} aria-hidden />{t('summary.deadlines')}</h2>
+          <h2><span className="icon-tile warning"><CalendarClock size={24} strokeWidth={1.75} aria-hidden /></span>{t('summary.deadlines')}</h2>
           {deadlines.length ? (
             <ul className="bullets">{deadlines.map((x) => <li key={x.id}><strong>{formatDate(x.due, lang)}</strong>: {textOf(x.text, lang)}</li>)}</ul>
           ) : (
@@ -109,7 +111,7 @@ export function Join({ code }: { code: string }) {
           )}
         </section>
         <section className="card">
-          <h2><Wallet size={24} strokeWidth={1.75} aria-hidden />{t('summary.amount')}</h2>
+          <h2><span className="icon-tile info"><Wallet size={24} strokeWidth={1.75} aria-hidden /></span>{t('summary.amount')}</h2>
           {totals.person === null ? (
             <p>{t('summary.amountNone')}</p>
           ) : (
@@ -121,7 +123,7 @@ export function Join({ code }: { code: string }) {
         </section>
         {open.length > 0 && (
           <section className="card span-all">
-            <h2><MessagesSquare size={24} strokeWidth={1.75} aria-hidden />{t('summary.open')}</h2>
+            <h2><span className="icon-tile brand"><MessagesSquare size={24} strokeWidth={1.75} aria-hidden /></span>{t('summary.open')}</h2>
             <ul className="bullets columns">{open.map((x) => <li key={x.id}>{x.label}</li>)}</ul>
           </section>
         )}

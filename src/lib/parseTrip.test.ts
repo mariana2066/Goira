@@ -42,4 +42,9 @@ describe('parseTrip', () => {
       }
     }
   })
+
+  it('does not take the "each" in "beach" for a budget per person', () => {
+    expect(parseTrip('Barcelona, 4 people, €2,400, beach and museums', 'en').budgetScope).toBe('group')
+    expect(parseTrip('Barcelona, 4 people, €600 each', 'en').budgetScope).toBe('person')
+  })
 })

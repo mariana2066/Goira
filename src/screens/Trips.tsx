@@ -1,7 +1,9 @@
-import { Luggage, Plus } from 'lucide-react'
+import { CalendarDays, Luggage, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { Cover } from '../components/Cover'
 import { Layout } from '../components/Layout'
 import { Badge, Button, LinkButton, Title } from '../components/ui'
+import { tripHref } from '../flow'
 import { destinationName } from '../lib/destinations'
 import { formatRange } from '../lib/dates'
 import { href } from '../router'
@@ -12,11 +14,8 @@ export function Trips() {
   const [asking, setAsking] = useState(false)
   const hasData = state.trips.length > 0 || state.user !== null
   return (
-    <Layout>
-      <div className="page-head">
-        <Title>{t('home.title')}</Title>
-        {state.trips.length > 0 && <LinkButton variant="primary" icon={Plus} href={href('new')}>{t('home.create')}</LinkButton>}
-      </div>
+    <Layout wide>
+      <Title>{t('home.title')}</Title>
       {state.trips.length === 0 ? (
         <div className="empty">
           <span className="empty-icon"><Luggage size={24} strokeWidth={1.75} aria-hidden /></span>
@@ -26,18 +25,16 @@ export function Trips() {
         </div>
       ) : (
         <ul className="trip-grid">
-          {state.trips.map((trip) => {
-            const invited = trip.members.length > 0 && !trip.saved
-            return (
-              <li key={trip.id}>
-                <a className="trip-card" href={href(trip.saved ? 'trip' : invited ? 'signup' : 'draft', trip.id)}>
-                  <h2>{destinationName(trip.destination, lang)}</h2>
-                  <p>{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</p>
-                  {!trip.saved && <Badge tone="warning">{t('home.unsaved')}</Badge>}
-                </a>
-              </li>
-            )
-          })}
+          {state.trips.map((trip) => (
+            <li key={trip.id}>
+              <a className="trip-card" href={tripHref(trip)}>
+                <Cover destination={trip.destination} />
+                <h2>{destinationName(trip.destination, lang)}</h2>
+                <p><CalendarDays size={20} strokeWidth={1.6} aria-hidden />{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</p>
+                {!trip.saved && <Badge tone="warning">{t('home.unsaved')}</Badge>}
+              </a>
+            </li>
+          ))}
         </ul>
       )}
       {online && (

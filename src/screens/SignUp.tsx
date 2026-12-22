@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { Artwork } from '../components/Artwork'
 import { GoogleMark } from '../components/GoogleMark'
 import { Layout } from '../components/Layout'
 import { Alert, Button, TextField, Title, focusFirstError } from '../components/ui'
@@ -84,25 +85,28 @@ export function SignUp({ trip }: { trip?: Trip }) {
     <Layout step={step} back={!trip ? ['trips', ''] : joining ? undefined : ['draft', trip.id]}>
       <Title>{t(!trip ? 'signin.title' : joining ? 'signup.titleJoin' : 'signup.title')}</Title>
       <p className="lead">{t(!trip ? 'signin.lead' : joining ? 'signup.leadJoin' : 'signup.lead', { place })}</p>
-      {online && !signedIn ? (
-        <section className="card narrow">
-          {signInFailed && !failure && <Alert tone="warning">{t('google.failed')}</Alert>}
-          {problem}
-          <button type="button" className="button google size-l" disabled={busy} onClick={openGoogle}>
-            <GoogleMark />
-            {t(busy ? 'google.busy' : 'google.button')}
-          </button>
-          <p className="hint">{t('google.hint')}</p>
-        </section>
-      ) : (
-        <form className="card narrow" noValidate onSubmit={submit}>
-          {trip && <TextField label={t('signup.name')} hint={t('signup.nameHint')} error={errors.name && t('signup.nameError')} autoComplete="given-name" maxLength={60} required value={name} onChange={(e) => setName(e.target.value)} />}
-          {trip && !online && <TextField label={t('signup.email')} error={errors.email && t('signup.emailError')} type="email" autoComplete="email" maxLength={200} required value={email} onChange={(e) => setEmail(e.target.value)} />}
-          {!online && <Alert>{t('signup.demo')}</Alert>}
-          {problem}
-          <Button type="submit" variant="primary" size="l" disabled={busy}>{t(!trip ? 'app.toTrips' : joining ? 'signup.submitJoin' : 'signup.submit')}</Button>
-        </form>
-      )}
+      <div className="card split-card">
+        {online && !signedIn ? (
+          <section>
+            {signInFailed && !failure && <Alert tone="warning">{t('google.failed')}</Alert>}
+            {problem}
+            <button type="button" className="button google size-l" disabled={busy} onClick={openGoogle}>
+              <GoogleMark />
+              {t(busy ? 'google.busy' : 'google.button')}
+            </button>
+            <p className="hint">{t('google.hint')}</p>
+          </section>
+        ) : (
+          <form noValidate onSubmit={submit}>
+            {trip && <TextField label={t('signup.name')} hint={t('signup.nameHint')} error={errors.name && t('signup.nameError')} autoComplete="given-name" maxLength={60} required value={name} onChange={(e) => setName(e.target.value)} />}
+            {trip && !online && <TextField label={t('signup.email')} error={errors.email && t('signup.emailError')} type="email" autoComplete="email" maxLength={200} required value={email} onChange={(e) => setEmail(e.target.value)} />}
+            {!online && <Alert>{t('signup.demo')}</Alert>}
+            {problem}
+            <Button type="submit" variant="primary" size="l" disabled={busy}>{t(!trip ? 'app.toTrips' : joining ? 'signup.submitJoin' : 'signup.submit')}</Button>
+          </form>
+        )}
+        <Artwork />
+      </div>
     </Layout>
   )
 }
