@@ -18,6 +18,7 @@ function Row(props: {
   onCheck: (checked: boolean) => void
   onText: (text: string) => void
   onDelete: () => void
+  className?: string
   children?: ReactNode
 }) {
   const { t } = useStore()
@@ -56,7 +57,7 @@ function Row(props: {
     )
   }
   return (
-    <li className="row">
+    <li className={`row ${props.className ?? ''}`}>
       <label className="check">
         <input type="checkbox" checked={props.checked} onChange={(event) => props.onCheck(event.target.checked)} aria-label={props.checkLabel} />
         <span className="row-text">{props.text}</span>
@@ -109,19 +110,23 @@ export function Plan({ trip }: { trip: Trip }) {
 
   return (
     <div className="plan">
-      <section className="card ai-card" aria-labelledby="plan-days">
+      <section className="card" aria-labelledby="plan-days">
         <div className="card-head">
           <h2 id="plan-days">{t('plan.days')}</h2>
           <Badge tone="brand" icon={Sparkles}>{t('draft.ai')}</Badge>
         </div>
+        <ul className="legend" aria-label={t('plan.legend')}>
+          <li><span className="swatch" aria-hidden />{t('plan.suggested')}</li>
+          <li><span className="swatch decided" aria-hidden />{t('plan.decided')}</li>
+        </ul>
         {draft.days.map((day, index) => (
           <section className="day" key={day.id} aria-labelledby={`day-${day.id}`}>
             <h3 id={`day-${day.id}`}>
-              {t('plan.day', { n: index + 1 })}
-              {trip.start && <span className="note"> · {formatDate(addDays(trip.start, index), lang)}</span>}
+              <span className="day-mark">{t('plan.day', { n: index + 1 })}</span>
+              {trip.start && <span className="note"> {formatDate(addDays(trip.start, index), lang)}</span>}
             </h3>
             {day.items.length === 0 && <p className="hint">{t('plan.emptyDay')}</p>}
-            <ul className="rows">
+            <ul className="rows plan-items">
               {day.items.map((item) => {
                 const text = textOf(item.text, lang)
                 return (
@@ -129,6 +134,7 @@ export function Plan({ trip }: { trip: Trip }) {
                     key={item.id}
                     text={text}
                     label={text}
+                    className={item.decided ? 'decided' : ''}
                     checked={item.decided}
                     checkLabel={t('plan.decidedState', { text })}
                     onCheck={(decided) => changeDay(day.id, (items) => items.map((x) => (x.id === item.id ? { ...x, decided } : x)))}
@@ -204,6 +210,7 @@ export function Plan({ trip }: { trip: Trip }) {
                   key={task.id}
                   text={text}
                   label={t('plan.taskText')}
+                  className={task.done ? 'finished' : ''}
                   checked={task.done}
                   checkLabel={t('plan.done', { text })}
                   onCheck={(done) => patch({ done })}

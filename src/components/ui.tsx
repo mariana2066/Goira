@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, CheckCircle2, Info, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Circle, Info, type LucideIcon } from 'lucide-react'
 import { useId, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from 'react'
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger'
@@ -22,9 +22,9 @@ export function LinkButton({ variant = 'outline', size = 'm', icon: Icon, childr
   )
 }
 
-export function IconButton({ icon: Icon, label, ...rest }: { icon: LucideIcon; label: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
+export function IconButton({ icon: Icon, label, className = '', ...rest }: { icon: LucideIcon; label: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" className="icon-button" aria-label={label} title={label} {...rest}>
+    <button type="button" className={`icon-button ${className}`} aria-label={label} title={label} {...rest}>
       <Icon size={20} strokeWidth={1.6} aria-hidden />
     </button>
   )
@@ -92,7 +92,7 @@ export function ChipGroup<T extends string>(props: {
   hint?: string
   error?: string
   type: 'radio' | 'checkbox'
-  options: { value: T; label: string }[]
+  options: { value: T; label: string; icon?: LucideIcon }[]
   selected: T[]
   onToggle: (value: T) => void
 }) {
@@ -107,7 +107,7 @@ export function ChipGroup<T extends string>(props: {
         </p>
       )}
       <div className="chip-row">
-        {props.options.map(({ value, label }) => (
+        {props.options.map(({ value, label, icon: Icon = Circle }) => (
           <label className="chip" key={value}>
             <input
               type={props.type}
@@ -116,7 +116,8 @@ export function ChipGroup<T extends string>(props: {
               onChange={() => props.onToggle(value)}
               aria-invalid={props.error ? true : undefined}
             />
-            <Check className="chip-check" size={16} strokeWidth={2} aria-hidden />
+            <Icon className="chip-icon" size={20} strokeWidth={1.6} aria-hidden />
+            <CheckCircle2 className="chip-check" size={20} strokeWidth={2} aria-hidden />
             {label}
           </label>
         ))}

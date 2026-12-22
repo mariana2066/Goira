@@ -1,45 +1,118 @@
-/* Goira Design System 2.0, "Фіалка & Мандарин". Values come from the Figma variables. */
+/*
+ * Goira design tokens. Two layers:
+ *   1. palette: raw colours, used only inside this file;
+ *   2. semantic tokens: what the rest of the CSS is allowed to use.
+ * Contrast of the text and control pairs is checked by src/styles/contrast.test.ts.
+ */
 :root {
-  --brand-primary: #7b2ff7;
-  --brand-primary-hover: #6a1fe0;
-  --brand-primary-pressed: #5616b8;
-  --brand-primary-subtle: #f5f0ff;
-  --brand-primary-subtle-hover: #ebddff;
-  --brand-primary-text: #6a1fe0;
-  --brand-secondary: #ff8a1f;
-  --brand-secondary-hover: #e8700a;
-  --brand-secondary-pressed: #d86506;
+  /* 1. Palette */
+  --violet-50: #f5f4ff;
+  --violet-100: #eceaff;
+  --violet-200: #dddaff;
+  --violet-300: #c6c1ff;
+  --violet-600: #5a4be3;
+  --violet-700: #4a3bc9;
+  --violet-800: #3c2fa6;
+  --violet-900: #2b2178;
+  --ink-900: #1b1733;
+  --ink-600: #5a5573;
+  --ink-400: #837d9e;
+  --ink-150: #e4e1f1;
+  --white: #ffffff;
+  --mint-100: #dcf6ea;
+  --mint-300: #aee9cf;
+  --mint-800: #0c5a40;
+  --lime-200: #e0f3b4;
+  --lime-800: #3f5208;
+  --butter-100: #fff6cc;
+  --butter-800: #6b4a00;
+  --peach-200: #ffdcc2;
+  --peach-800: #83380a;
+  --sky-100: #dcebff;
+  --sky-800: #174a85;
+  --pink-200: #f8d9f6;
+  --pink-800: #7c2374;
+  --red-50: #ffe9e8;
+  --red-700: #b3231c;
+  --red-800: #8f1a15;
 
-  --accent-bubblegum: #ff7ac6;
-  --accent-mint: #4fe3c1;
+  /* 2. Surfaces and text */
+  --surface-page: var(--violet-50);
+  --surface: var(--white);
+  --surface-soft: var(--violet-50);
+  --surface-hover: var(--violet-100);
+  --surface-selected: var(--violet-300);
+  --text: var(--ink-900);
+  --text-muted: var(--ink-600);
+  --text-on-action: var(--white);
+  --link: var(--violet-700);
+  --border: var(--ink-150);
+  --border-control: var(--ink-400);
+  --border-control-hover: var(--ink-600);
+  --border-suggestion: var(--ink-400);
 
-  --neutral-background: #fbf8ff;
-  --neutral-surface: #ffffff;
-  --neutral-surface-alt: #f3eefc;
-  --neutral-border: #e4ddf2;
-  --neutral-border-input: #8a7da3;
-  --neutral-border-input-hover: #6a5f80;
-  --neutral-text: #1c1233;
-  --neutral-text-muted: #6a5f80;
-  --neutral-text-inverse: #ffffff;
+  /* Actions */
+  --action: var(--violet-600);
+  --action-hover: var(--violet-700);
+  --action-pressed: var(--violet-800);
+  --tonal: var(--violet-200);
+  --tonal-hover: var(--violet-300);
+  --tonal-text: var(--violet-900);
+  --danger: var(--red-700);
+  --danger-hover: var(--red-800);
+  --focus-ring: var(--violet-700);
+  --focus-gap: var(--white);
 
-  --error: #b42318;
-  --error-hover: #912018;
+  /* Status and accent pairs: always use a background together with its own text colour. */
+  --brand-bg: var(--violet-100);
+  --brand-text: var(--violet-900);
+  --success-bg: var(--mint-100);
+  --success-text: var(--mint-800);
+  --warning-bg: var(--butter-100);
+  --warning-text: var(--butter-800);
+  --info-bg: var(--sky-100);
+  --info-text: var(--sky-800);
+  --error-bg: var(--red-50);
+  --error-text: var(--red-800);
+  --lime-bg: var(--lime-200);
+  --lime-text: var(--lime-800);
+  --peach-bg: var(--peach-200);
+  --peach-text: var(--peach-800);
+  --pink-bg: var(--pink-200);
+  --pink-text: var(--pink-800);
+  --mint-bg: var(--mint-300);
 
-  --focus-ring: #7b2ff7;
-  --focus-gap: #ffffff;
+  /* Chart colours: each at least 3:1 on white. */
+  --chart-1: #5a4be3;
+  --chart-2: #0b8f72;
+  --chart-3: #d4620a;
+  --chart-4: #c23fb3;
 
-  --gradient-ai: linear-gradient(135deg, #7b2ff7, #4fe3c1);
-  --gradient-peach: linear-gradient(180deg, #fff6ec, #ffe3f3);
-  --gradient-lavender: linear-gradient(180deg, #fbf8ff, #ebddff);
+  --gradient-dawn: linear-gradient(110deg, #d3ceff 0%, #ead9fb 55%, #ffdfca 100%);
+  --gradient-page: linear-gradient(180deg, #e6e2ff 0, #fbeef0 18rem, var(--violet-50) 36rem);
+
+  /* Spacing: a 4 px grid */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  /* The smallest side of anything that can be pressed. */
+  --target: 2.75rem;
 
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
-  --radius-card: 1.25rem;
-  --radius-2xl: 2rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --radius-full: 62.5rem;
 
-  --elevation-2: 0 1px 3px #1c123314, 0 1px 2px #1c12330a;
-  --elevation-4: 0 12px 16px -4px #1c12331a, 0 4px 6px -2px #1c12330a;
+  --shadow-card: 0 1px 2px #2b21780f;
+  --shadow-raised: 0 12px 32px -8px #2b217833, 0 2px 6px #2b21780f;
 
   --font-serif: 'Source Serif 4 Variable', Georgia, serif;
   --font-sans: 'Geologica Variable', system-ui, sans-serif;

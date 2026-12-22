@@ -123,16 +123,16 @@ export function TripForm({ trip }: { trip?: Trip }) {
                   <textarea {...ids} className="input" rows={3} maxLength={1000} placeholder={t('trip.promptPlaceholder')} value={prompt} onChange={(event) => readPrompt(event.target.value)} />
                 )}
               </Field>
-            </div>
-            <div className="examples">
-              <p id="examples">{t('trip.examples')}</p>
-              <ul aria-labelledby="examples">
-                {(['trip.example1', 'trip.example2', 'trip.example3'] as const).map((key) => (
-                  <li key={key}>
-                    <button type="button" className="example" onClick={() => readPrompt(t(key))}>{t(key)}</button>
-                  </li>
-                ))}
-              </ul>
+              <div className="examples">
+                <p id="examples">{t('trip.examples')}</p>
+                <ul aria-labelledby="examples">
+                  {(['trip.example1', 'trip.example2', 'trip.example3'] as const).map((key) => (
+                    <li key={key}>
+                      <button type="button" className="example" onClick={() => readPrompt(t(key))}>{t(key)}</button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </>
         )}

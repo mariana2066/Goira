@@ -1,6 +1,7 @@
 import { Pencil, UserPlus } from 'lucide-react'
 import { Layout } from '../components/Layout'
 import { Plan } from '../components/Plan'
+import { TripStats } from '../components/TripStats'
 import { Alert, Button, LinkButton, Title } from '../components/ui'
 import { nextAfterSave } from '../flow'
 import { formatRange } from '../lib/dates'
@@ -30,6 +31,7 @@ export function DraftPlan({ trip }: { trip: Trip }) {
       </div>
       {!trip.start && <Alert>{t('draft.noDates', { n: trip.draft.days.length })}</Alert>}
       {!findDestination(trip.destination)?.destination.places.length && <Alert>{t('draft.noPlaces')}</Alert>}
+      <TripStats trip={trip} />
       <Plan trip={trip} />
       <div className="action-bar">
         {!state.user && <p className="hint">{t('draft.saveHint')}</p>}

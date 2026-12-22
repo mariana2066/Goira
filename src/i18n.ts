@@ -5,6 +5,7 @@ const en = {
   'app.skip': 'Skip to content',
   'app.language': 'Language',
   'app.trips': 'Your trips',
+  'app.menu': 'Main menu',
   'app.steps': 'Trip setup steps',
   'app.stepDone': 'done',
   'app.back': 'Back',
@@ -38,7 +39,7 @@ const en = {
   'step.signup': 'Sign-up',
 
   'lang.title': 'Choose your language',
-  'lang.lead': 'You can change it at any time in the top right corner.',
+  'lang.lead': 'You can change it at any time.',
   'lang.continue': 'Continue',
 
   'home.title': 'Your trips',
@@ -108,6 +109,8 @@ const en = {
   'plan.unknown': 'not set',
   'plan.tasks': 'Tasks',
   'plan.tasksHint': 'Set the deadlines yourselves. Goira doesn’t make them up.',
+  'plan.legend': 'What the marks mean',
+  'plan.suggested': 'Suggestion',
   'plan.decided': 'Decided',
   'plan.decidedState': 'Decided: {text}',
   'plan.taskText': 'Task',
@@ -271,6 +274,12 @@ const en = {
   'summary.brokenText': 'The link may have been cut off when it was sent. Ask your friend to copy it again.',
   'summary.snapshot': 'This is the plan as it was when the link was created.',
 
+  'stats.of': '{n} of {all}',
+  'stats.days': 'Length in days',
+  'stats.people': 'People',
+  'stats.decided': 'Decided',
+  'stats.tasks': 'Tasks done',
+
   'space.people': 'Group',
   'space.style': 'How your styles match',
   'space.styleOne': 'The comparison appears when at least two people have answered the questions.',
@@ -291,6 +300,7 @@ const uk: Record<Key, string> = {
   'app.skip': 'Перейти до вмісту',
   'app.language': 'Мова',
   'app.trips': 'Ваші поїздки',
+  'app.menu': 'Головне меню',
   'app.steps': 'Кроки створення поїздки',
   'app.stepDone': 'готово',
   'app.back': 'Назад',
@@ -324,7 +334,7 @@ const uk: Record<Key, string> = {
   'step.signup': 'Реєстрація',
 
   'lang.title': 'Оберіть мову',
-  'lang.lead': 'Її можна будь-коли змінити у правому верхньому куті.',
+  'lang.lead': 'Її можна будь-коли змінити.',
   'lang.continue': 'Продовжити',
 
   'home.title': 'Ваші поїздки',
@@ -394,6 +404,8 @@ const uk: Record<Key, string> = {
   'plan.unknown': 'не вказано',
   'plan.tasks': 'Завдання',
   'plan.tasksHint': 'Дедлайни ставите ви. Goira їх не вигадує.',
+  'plan.legend': 'Що означають позначки',
+  'plan.suggested': 'Пропозиція',
   'plan.decided': 'Погоджено',
   'plan.decidedState': 'Погоджено: {text}',
   'plan.taskText': 'Завдання',
@@ -556,6 +568,12 @@ const uk: Record<Key, string> = {
   'summary.broken': 'Запрошення не відкривається',
   'summary.brokenText': 'Можливо, посилання обрізалося під час надсилання. Попросіть скопіювати його ще раз.',
   'summary.snapshot': 'Це план на момент, коли було створено посилання.',
+
+  'stats.of': '{n} з {all}',
+  'stats.days': 'Тривалість, днів',
+  'stats.people': 'Учасники',
+  'stats.decided': 'Погоджено',
+  'stats.tasks': 'Виконані завдання',
 
   'space.people': 'Група',
   'space.style': 'Чи збігаються ваші стилі',

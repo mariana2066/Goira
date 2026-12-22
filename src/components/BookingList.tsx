@@ -14,7 +14,7 @@ export function BookingList({ trip }: { trip: Trip }) {
         const title = booking.title || t('booking.noTitle')
         return (
           <li key={booking.id}>
-            <span className="booking-icon"><Icon size={24} strokeWidth={1.75} aria-hidden /></span>
+            <span className={`icon-tile ${booking.kind === 'flight' ? 'info' : 'warning'}`}><Icon size={24} strokeWidth={1.75} aria-hidden /></span>
             <div className="booking-main">
               <h3>{title}</h3>
               <p className="hint">

@@ -1,9 +1,11 @@
 import { Mail, UserPlus } from 'lucide-react'
 import { BookingList } from '../components/BookingList'
+import { Hero } from '../components/Hero'
 import { Layout } from '../components/Layout'
 import { MemberList } from '../components/MemberList'
 import { Plan } from '../components/Plan'
-import { LinkButton, Title } from '../components/ui'
+import { TripStats } from '../components/TripStats'
+import { Badge, LinkButton } from '../components/ui'
 import { destinationName } from '../lib/destinations'
 import { compareStyles } from '../lib/compareStyles'
 import { formatRange } from '../lib/dates'
@@ -18,11 +20,13 @@ export function TripSpace({ trip }: { trip: Trip }) {
   const isOwner = trip.members.some((m) => m.id === state.user?.id && m.status === 'owner')
   return (
     <Layout wide>
-      <div className="hero">
-        <p>{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</p>
-        <Title>{t('summary.title', { place: destinationName(trip.destination, lang) })}</Title>
-        {isOwner && <LinkButton variant="secondary" icon={UserPlus} href={href('friends', trip.id)}>{t('space.invite')}</LinkButton>}
-      </div>
+      <Hero
+        destination={trip.destination}
+        above={formatRange(trip.start, trip.end, lang) || t('summary.noDates')}
+        title={t('summary.title', { place: destinationName(trip.destination, lang) })}
+        action={isOwner && <LinkButton variant="primary" icon={UserPlus} href={href('friends', trip.id)}>{t('space.invite')}</LinkButton>}
+      />
+      <TripStats trip={trip} />
       <div className="summary">
         <section className="card">
           <h2>{t('space.people')}</h2>
@@ -33,7 +37,11 @@ export function TripSpace({ trip }: { trip: Trip }) {
           {match ? (
             <>
               <h3>{t('space.common')}</h3>
-              <p>{match.interests.length ? match.interests.map((x) => t(`style.interest.${x}`)).join(', ') : t('space.commonNone')}</p>
+              {match.interests.length ? (
+                <ul className="badges">{match.interests.map((x) => <li key={x}><Badge tone="brand">{t(`style.interest.${x}`)}</Badge></li>)}</ul>
+              ) : (
+                <p>{t('space.commonNone')}</p>
+              )}
               <p>{t(match.sameBudget ? 'space.budgetSame' : 'space.budgetDiff')}</p>
               <p>{t(match.samePace ? 'space.paceSame' : 'space.paceDiff')}</p>
             </>

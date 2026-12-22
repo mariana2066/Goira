@@ -94,7 +94,7 @@ function parseBudget(text: string) {
   const match = after ?? before
   if (!match) return null
   const [amount, thousand, sign] = after ? [after[1], after[2], after[3]] : [before![2], before![3], before![1]]
-  const perPerson = /(на|з|за) (кожн\p{L}*|людину|особу)|\/\s*(ос|люд)|per person|each|a head/iu.test(text)
+  const perPerson = /(на|з|за) (кожн\p{L}*|людину|особу)|\/\s*(ос|люд)|per person|(?<!\p{L})each(?!\p{L})|a head/iu.test(text)
   return {
     budget: Number(amount.replace(/[ \u00a0,]/g, '')) * (thousand ? 1000 : 1),
     currency: currencyOf(sign),
