@@ -3,11 +3,11 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 const url: string | undefined = import.meta.env.VITE_SUPABASE_URL
 const key: string | undefined = import.meta.env.VITE_SUPABASE_KEY
 
-/** A letter link that has expired or was used comes back with an error instead of a code. */
+/** Google sends the person back with a code, or with an error if they changed their mind. */
 const query = new URLSearchParams(window.location.search)
 const fragment = new URLSearchParams(window.location.hash.slice(1))
-const failed = query.has('error_code') || fragment.has('error_code')
-export const cameFromLetter = failed || query.has('code')
+const failed = query.has('error') || fragment.has('error')
+export const cameBack = failed || query.has('code')
 if (failed) window.history.replaceState(null, '', window.location.pathname)
 
 /**

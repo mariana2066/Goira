@@ -2,7 +2,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, 
 import { isInvitation, nextAfterSave } from './flow'
 import { translate, type Key } from './i18n'
 import { go, parseRoute } from './router'
-import { cameFromLetter, client } from './services/client'
+import { cameBack, client } from './services/client'
 import { NOTHING, hasChanges, joinTrip, mergeTrips, pull, push, same, type Synced } from './services/cloud'
 import type { AppState, Lang, Member, StyleProfile, Trip, User } from './types'
 
@@ -43,8 +43,8 @@ function read(space: Space): AppState {
   return { ...state, user: null, trips: mine.map((x) => ({ ...x, saved: false, members: [] })) }
 }
 
-/** What the person was doing when they asked for the letter. The link opens in a new tab and picks it up. */
-type Pending = { name: string; trip: string }
+/** The trip the person was saving or joining when they left for Google's page. */
+type Pending = { trip: string }
 export const rememberPending = (pending: Pending) => save(PENDING_KEY, pending)
 
 type Sync = 'idle' | 'error'
@@ -63,11 +63,14 @@ type Store = {
   loading: boolean
   sync: Sync
   retry: () => void
-  /** The letter link did not work: it expired, was used, or was opened in another browser. */
-  linkProblem: boolean
+  /** The person came back from Google without signing in. */
+  signInFailed: boolean
   saveTrip: (trip: Trip, name: string) => Promise<void>
   signOut: () => Promise<void>
 }
+
+/** Only a suggestion for a new account: a name that is already saved in Goira wins. */
+const googleName = (data: Record<string, unknown>) => String(data.name ?? data.full_name ?? '').trim().slice(0, 60)
 
 const StoreContext = createContext<Store | null>(null)
 
@@ -90,10 +93,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [sync, setSync] = useState<Sync>('idle')
   const [account, setAccount] = useState<string | null>(null)
   const [loading, setLoading] = useState(client !== null)
-  const [linkProblem, setLinkProblem] = useState(false)
+  const [signInFailed, setSignInFailed] = useState(false)
   const online = client !== null && space === 'own'
 
-  // Another tab changed the data, for example the one the letter link has opened.
+  // Another tab changed the data, for example by signing in.
   useEffect(() => {
     const listen = (event: StorageEvent) => {
       if (event.key !== KEYS.own || current.current.space !== 'own') return
@@ -186,12 +189,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     client.auth.getSession().then(({ data: { session } }) => {
       if (session) return
       setLoading(false)
-      if (!cameFromLetter) return
-      // Expired, used, or opened in another browser: offer a new letter where the person left off.
-      const { trip } = load<Pending>(PENDING_KEY, { name: '', trip: '' })
+      if (!cameBack) return
+      // Cancelled or failed: offer another try where the person left off.
+      const { trip } = load<Pending>(PENDING_KEY, { trip: '' })
       const waiting = read('own').trips.some((x) => x.id === trip)
       window.history.replaceState(null, '', window.location.pathname)
-      setLinkProblem(true)
+      setSignInFailed(true)
       go(waiting ? 'signup' : 'signin', waiting ? trip : '', { replace: true })
     })
     return () => data.subscription.unsubscribe()
@@ -203,17 +206,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     inTurn(async () => {
       const { data } = await db.auth.getSession()
       if (!data.session) return
-      // Only the tab the letter has opened finishes the job; the others follow through the storage event.
-      const nothing: Pending = { name: '', trip: '' }
-      const pending = cameFromLetter ? load(PENDING_KEY, nothing) : nothing
-      if (cameFromLetter) save(PENDING_KEY, null)
+      // Only the tab that came back from Google finishes the job; the others follow through the storage event.
+      const nothing: Pending = { trip: '' }
+      const pending = cameBack ? load(PENDING_KEY, nothing) : nothing
+      if (cameBack) save(PENDING_KEY, null)
       const before = newest().state
       const known = before.user
       // Someone else used this browser before: their copy must not end up in this account.
       if (known && known.id !== account) save(SYNCED_KEY, null)
       const own = known && known.id !== account ? { ...EMPTY, lang: before.lang, trips: before.trips.filter((x) => !x.saved) } : before
       if (own !== before) update(() => own)
-      const user = { id: account, email: data.session.user.email ?? '', name: pending.name || own.user?.name || '' }
+      const user = { id: account, email: data.session.user.email ?? '', name: own.user?.name || googleName(data.session.user.user_metadata) }
       const trip = own.trips.find((x) => x.id === pending.trip && !x.saved)
       try {
         await receive(user)
@@ -222,7 +225,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           await finish({ ...user, name }, trip)
           const answered = newest().state.style ?? load<Synced>(SYNCED_KEY, NOTHING).style
           go(isInvitation(trip) && answered ? 'trip' : nextAfterSave({ ...EMPTY, style: answered }), trip.id, { replace: true })
-        } else if (cameFromLetter && parseRoute(window.location.hash).page === 'start') {
+        } else if (cameBack && parseRoute(window.location.hash).page === 'start') {
           go('trips', '', { replace: true })
         }
       } catch (error) {
@@ -285,7 +288,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       loading,
       sync,
       retry: () => void refresh(),
-      linkProblem,
+      signInFailed,
       saveTrip: (trip, name) => inTurn(() => finish({ ...newest().state.user!, name }, trip)),
       signOut: async () => {
         await inTurn(send)
@@ -296,7 +299,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         update((s) => ({ ...EMPTY, lang: s.lang, trips: s.trips.filter((x) => !x.saved) }))
       },
     }),
-    [state, lang, update, updateTrip, setAll, newest, space, online, loading, sync, refresh, linkProblem, inTurn, finish, send],
+    [state, lang, update, updateTrip, setAll, newest, space, online, loading, sync, refresh, signInFailed, inTurn, finish, send],
   )
   return <StoreContext value={store}>{children}</StoreContext>
 }

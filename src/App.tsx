@@ -57,7 +57,7 @@ export function App() {
     )
   }
   if (page === 'signup' || (NEEDS_ACCOUNT.includes(page) && (!state.user || !trip.saved))) {
-    // The letter link has already saved the trip, perhaps in another tab.
+    // Saved already, perhaps in another tab.
     if (state.user && trip.saved) return <TripSpace key={id} trip={trip} />
     return <SignUp key={id} trip={trip} />
   }

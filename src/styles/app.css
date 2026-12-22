@@ -57,6 +57,10 @@ h1:focus-visible, h2:focus-visible, main:focus-visible { box-shadow: none; }
 .outline { border-color: var(--brand-primary); background: var(--neutral-surface); color: var(--brand-primary-text); }
 .outline:hover { background: var(--brand-primary-subtle); }
 .outline:active { background: var(--brand-primary-subtle-hover); }
+/* Colours come from Google's branding rules, not from our palette. */
+.google { border-color: #747775; background: #fff; color: #1f1f1f; }
+.google:hover { background: #f7f7f7; }
+.google + .hint { margin-top: 12px; }
 .ghost:hover, .icon-button:hover { background: var(--neutral-surface-alt); }
 .danger { background: var(--error); color: #fff; --focus-ring: #b42318; }
 .danger:hover { background: var(--error-hover); }
