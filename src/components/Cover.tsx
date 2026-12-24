@@ -6,22 +6,29 @@ const SCENES: Record<string, Scene> = {
   barcelona: 'sea', lisbon: 'sea', odesa: 'sea', maldives: 'sea', croatia: 'sea', greece: 'sea', athens: 'sea', spain: 'sea', portugal: 'sea',
   carpathians: 'mountains', tbilisi: 'mountains',
 }
-/** Sky top, sky bottom, sun, far layer, middle layer, near layer. */
+/** Sky top, sky bottom, sun, far layer, middle layer, near layer. The near layers are the --cover-N tokens. */
 const PALETTES = [
-  ['#b9b2ff', '#ffd9c2', '#fff4d6', '#a398f5', '#6f60e6', '#3c2fa6'],
-  ['#c9dcff', '#f8d9f6', '#ffffff', '#a7b6f2', '#6a78d8', '#33408f'],
-  ['#ffd0b0', '#fff1cf', '#ff9f5a', '#d9a4e6', '#9a68cf', '#54308f'],
-  ['#c6c1ff', '#dcf6ea', '#fff6cc', '#a5d6cd', '#4b9f92', '#2b2178'],
+  ['#b9b2ff', '#ffd9c2', '#fff4d6', '#a398f5', '#6f60e6', 'var(--cover-1)'],
+  ['#c9dcff', '#f8d9f6', '#ffffff', '#a7b6f2', '#6a78d8', 'var(--cover-2)'],
+  ['#ffd0b0', '#fff1cf', '#ff9f5a', '#d9a4e6', '#9a68cf', 'var(--cover-3)'],
+  ['#c6c1ff', '#dcf6ea', '#fff6cc', '#a5d6cd', '#4b9f92', 'var(--cover-4)'],
 ]
 
-/** Decorative picture for a trip. A mood, not a view of the real place. */
-export function Cover({ destination, className = '' }: { destination: string; className?: string }) {
-  const id = useId()
+function look(destination: string) {
   const known = findDestination(destination)?.destination.id
   const name = known ?? destination.trim().toLowerCase()
   const hash = known ? DESTINATIONS.findIndex((x) => x.id === known) : [...name].reduce((sum, char) => sum + char.codePointAt(0)!, 0)
   const scene = known ? (SCENES[known] ?? 'city') : (['city', 'sea', 'mountains'] as const)[hash % 3]
-  const [top, bottom, sun, far, middle, near] = PALETTES[hash % PALETTES.length]
+  return { scene, palette: PALETTES[hash % PALETTES.length] }
+}
+
+/** The colour at the foot of the picture, for a card that continues it. White text is readable on it. */
+export const coverBase = (destination: string) => look(destination).palette[5]
+
+/** Decorative picture for a trip. A mood, not a view of the real place. */
+export function Cover({ destination, className = '' }: { destination: string; className?: string }) {
+  const id = useId()
+  const { scene, palette: [top, bottom, sun, far, middle, near] } = look(destination)
   return (
     <svg className={`cover ${className}`} viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden focusable="false">
       <defs>

@@ -50,7 +50,10 @@ const en = {
   'nav.soon': 'soon',
   'nav.open': 'Menu',
 
-  'start.title': 'Where are we going?',
+  'start.hello': 'Welcome back, {name}!',
+  'start.title': 'Where are',
+  'start.titleAccent': 'we going?',
+  'start.placeholder': 'Barcelona, 12–18 May, 4 people, beach and museums',
   'start.lead': 'Describe the trip in your own words, and Goira will draft a plan.',
   'start.guest': 'No account needed.',
   'start.submit': 'Draft the plan',
@@ -409,7 +412,10 @@ const uk: Record<Key, string> = {
   'nav.soon': 'скоро',
   'nav.open': 'Меню',
 
-  'start.title': 'Куди їдемо?',
+  'start.hello': 'З поверненням, {name}!',
+  'start.title': 'Куди',
+  'start.titleAccent': 'їдемо?',
+  'start.placeholder': 'Барселона, 12–18 травня, 4 людини, море і музеї',
   'start.lead': 'Опишіть поїздку своїми словами, і Goira складе чернетку плану.',
   'start.guest': 'Реєстрація не потрібна.',
   'start.submit': 'Скласти план',

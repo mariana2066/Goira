@@ -1,4 +1,5 @@
 import { CalendarDays, MapPin } from 'lucide-react'
+import type { CSSProperties, ReactNode } from 'react'
 import { tripHref } from '../flow'
 import type { Guide } from '../lib/guides'
 import { guideTags } from '../lib/guides'
@@ -7,20 +8,52 @@ import { destinationName } from '../lib/destinations'
 import { href } from '../router'
 import { useStore } from '../store'
 import type { Trip } from '../types'
-import { Cover } from './Cover'
+import { Cover, coverBase } from './Cover'
 import { Badge } from './ui'
 
-export function TripCards({ trips, heading: Heading = 'h2' }: { trips: Trip[]; heading?: 'h2' | 'h3' }) {
+type Heading = 'h2' | 'h3'
+
+/** A tall picture that runs into a solid colour, with the text on that colour. */
+function CoverCard({ to, destination, title, heading: Heading, children }: { to: string; destination: string; title: string; heading: Heading; children: ReactNode }) {
+  return (
+    <a className="cover-card" href={to} style={{ '--cover-base': coverBase(destination) } as CSSProperties}>
+      <Cover destination={destination} />
+      <Heading>{title}</Heading>
+      {children}
+    </a>
+  )
+}
+
+export function TripCards({ trips, heading = 'h2' }: { trips: Trip[]; heading?: Heading }) {
   const { t, lang } = useStore()
   return (
-    <ul className="trip-grid">
+    <ul className="cover-grid">
       {trips.map((trip) => (
         <li key={trip.id}>
-          <a className="trip-card" href={tripHref(trip)}>
-            <Cover destination={trip.destination} />
-            <Heading>{destinationName(trip.destination, lang)}</Heading>
+          <CoverCard to={tripHref(trip)} destination={trip.destination} title={destinationName(trip.destination, lang)} heading={heading}>
             <p><CalendarDays size={20} strokeWidth={1.5} aria-hidden />{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</p>
             {!trip.saved && <Badge tone="warning">{t('home.unsaved')}</Badge>}
+          </CoverCard>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The same trips in short rows, where they are not the main thing on the page. */
+export function TripRows({ trips }: { trips: Trip[] }) {
+  const { t, lang } = useStore()
+  return (
+    <ul className="trip-rows">
+      {trips.map((trip) => (
+        <li key={trip.id}>
+          <a className="trip-row" href={tripHref(trip)}>
+            <Cover destination={trip.destination} />
+            <span>
+              <strong>{destinationName(trip.destination, lang)}</strong>
+              <span className="hint">{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</span>
+              {!trip.saved && <Badge tone="warning">{t('home.unsaved')}</Badge>}
+            </span>
           </a>
         </li>
       ))}
@@ -28,20 +61,18 @@ export function TripCards({ trips, heading: Heading = 'h2' }: { trips: Trip[]; h
   )
 }
 
-export function GuideCards({ guides, heading: Heading = 'h2' }: { guides: Guide[]; heading?: 'h2' | 'h3' }) {
+export function GuideCards({ guides, heading = 'h2' }: { guides: Guide[]; heading?: Heading }) {
   const { t, lang } = useStore()
   return (
-    <ul className="trip-grid">
+    <ul className="cover-grid">
       {guides.map((guide) => (
         <li key={guide.id}>
-          <a className="trip-card" href={href('guide', guide.id)}>
-            <Cover destination={guide.en} />
-            <Heading>{guide[lang]}</Heading>
+          <CoverCard to={href('guide', guide.id)} destination={guide.en} title={guide[lang]} heading={heading}>
             <p><MapPin size={20} strokeWidth={1.5} aria-hidden />{t('guide.places', { n: guide.places.length })}</p>
-            <span className="badges">
-              {guideTags(guide).slice(0, 2).map((tag) => <Badge key={tag} tone="brand">{t(`style.interest.${tag}`)}</Badge>)}
+            <span className="cover-tags">
+              {guideTags(guide).slice(0, 2).map((tag) => <span key={tag}>{t(`style.interest.${tag}`)}</span>)}
             </span>
-          </a>
+          </CoverCard>
         </li>
       ))}
     </ul>

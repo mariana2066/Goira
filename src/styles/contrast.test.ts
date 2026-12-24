@@ -26,16 +26,18 @@ function contrast(a: string, b: string) {
 /** WCAG 2.2 AA: 4.5 for text, 3 for the edges of controls, focus rings and charts. */
 const TEXT: [string, string][] = [
   ...['surface', 'surface-page', 'surface-hover', 'surface-selected', 'success-bg', 'mint-bg'].map((bg): [string, string] => ['text', bg]),
-  ...['surface', 'surface-page', 'surface-hover', 'success-bg'].map((bg): [string, string] => ['text-muted', bg]),
+  ...['surface', 'surface-page', 'surface-hover', 'tonal', 'success-bg'].map((bg): [string, string] => ['text-muted', bg]),
   ['link', 'surface'], ['link', 'surface-page'], ['link', 'surface-hover'],
   ['text-on-action', 'action'], ['text-on-action', 'action-hover'], ['text-on-action', 'action-pressed'],
   ['text-on-action', 'danger'], ['text-on-action', 'danger-hover'],
+  ...['cover-1', 'cover-2', 'cover-3', 'cover-4'].map((bg): [string, string] => ['text-on-action', bg]),
   ['tonal-text', 'brand-bg'], ['tonal-text', 'tonal'], ['tonal-text', 'tonal-hover'],
   ['danger', 'surface'],
   ...['brand', 'success', 'warning', 'info', 'error', 'lime', 'peach', 'pink'].map((x): [string, string] => [`${x}-text`, `${x}-bg`]),
 ]
 const GRAPHICS: [string, string][] = [
   ['border-control', 'surface'], ['border-control', 'surface-page'],
+  ['border-accent', 'surface'],
   ['border-suggestion', 'surface-soft'],
   ['focus-ring', 'surface'], ['focus-ring', 'surface-page'], ['focus-ring', 'focus-gap'],
   ...[1, 2, 3, 4].map((n): [string, string] => [`chart-${n}`, 'surface']),
