@@ -37,7 +37,7 @@ const TEXT: [string, string][] = [
 const GRAPHICS: [string, string][] = [
   ['border-control', 'surface'], ['border-control', 'surface-page'],
   ['accent', 'surface'], ['accent', 'surface-page'],
-  ['border-suggestion', 'surface-soft'],
+  ['border-suggestion', 'surface'],
   ['focus-ring', 'surface'], ['focus-ring', 'surface-page'], ['focus-ring', 'focus-gap'],
   ...[1, 2, 3, 4].map((n): [string, string] => [`chart-${n}`, 'surface']),
 ]
