@@ -2,64 +2,22 @@ import { Sparkles } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import { Layout } from '../components/Layout'
 import { Alert, Button, ChipGroup, Field, TextField, Title, focusFirstError } from '../components/ui'
-import type { Key } from '../i18n'
-import { tripLength } from '../lib/dates'
 import { CURRENCIES } from '../lib/money'
 import { parseTrip } from '../lib/parseTrip'
+import { EMPTY, toParams, toValues, validate, type Errors, type Name, type Values } from '../lib/tripValues'
 import { go, href } from '../router'
-import { MAX_DAYS, createDraft, newId } from '../services/draft'
+import { createDraft, newTrip } from '../services/draft'
 import { useStore } from '../store'
 import type { BudgetScope, Currency, Trip, TripParams } from '../types'
 
-/** Form values are kept as typed; numbers are read on submit. */
-type Values = Omit<TripParams, 'budget' | 'people'> & { budget: string; people: string }
-type Name = keyof Values
-type Errors = Partial<Record<Name, Key>>
-
-const EMPTY: Values = { destination: '', start: '', end: '', budget: '', currency: 'UAH', budgetScope: 'group', people: '', wishes: '' }
-
-const toValues = (params: Partial<TripParams>): Values => ({
-  destination: params.destination ?? '',
-  start: params.start ?? '',
-  end: params.end ?? '',
-  currency: params.currency ?? EMPTY.currency,
-  budgetScope: params.budgetScope ?? EMPTY.budgetScope,
-  budget: params.budget?.toString() ?? '',
-  people: params.people?.toString() ?? '',
-  wishes: params.wishes ?? '',
-})
-
-function validate(values: Values): Errors {
-  const errors: Errors = {}
-  if (!values.destination.trim()) errors.destination = 'trip.destinationError'
-  if (values.start && !values.end) errors.end = 'trip.datesError'
-  if (!values.start && values.end) errors.start = 'trip.datesError'
-  if (values.start && values.end) {
-    const length = tripLength(values.start, values.end)
-    if (length < 1) errors.end = 'trip.endError'
-    else if (length > MAX_DAYS) errors.end = 'trip.tooLong'
-  }
-  if (values.people && !/^(?:[1-9]|[1-4]\d|50)$/.test(values.people.trim())) errors.people = 'trip.peopleError'
-  if (values.budget && !/^\d+(?:[.,]\d{1,2})?$/.test(values.budget.replace(/\s/g, ''))) errors.budget = 'trip.budgetError'
-  return errors
-}
-
-const toParams = (values: Values): TripParams => ({
-  ...values,
-  destination: values.destination.trim(),
-  wishes: values.wishes.trim(),
-  people: values.people ? Number(values.people) : null,
-  budget: values.budget ? Number(values.budget.replace(/\s/g, '').replace(',', '.')) : null,
-})
-
 /** ON-02. Also used to change the details of an existing trip. */
-export function TripForm({ trip }: { trip?: Trip }) {
+export function TripForm({ trip, prompt: given = '' }: { trip?: Trip; prompt?: string }) {
   const { t, lang, update } = useStore()
-  const [prompt, setPrompt] = useState('')
-  const [values, setValues] = useState<Values>(() => (trip ? toValues(trip) : EMPTY))
+  const [prompt, setPrompt] = useState(given)
+  const [values, setValues] = useState<Values>(() => (trip ? toValues(trip) : given ? toValues(parseTrip(given, lang)) : EMPTY))
   /** Fields the person typed in by hand. The free text never overwrites them. */
   const [touched, setTouched] = useState<Name[]>([])
-  const [fromText, setFromText] = useState<Name[]>([])
+  const [fromText, setFromText] = useState<Name[]>(() => (given ? (Object.keys(parseTrip(given, lang)) as Name[]) : []))
   const [errors, setErrors] = useState<Errors>({})
   const [status, setStatus] = useState<'idle' | 'busy' | 'failed'>('idle')
   const currencyId = useId()
@@ -91,10 +49,7 @@ export function TripForm({ trip }: { trip?: Trip }) {
     if (trip && (Object.keys(params) as (keyof TripParams)[]).every((name) => params[name] === trip[name])) return go('draft', trip.id)
     setStatus('busy')
     try {
-      const draft = await createDraft(params)
-      const next: Trip = trip
-        ? { ...trip, ...params, draft }
-        : { ...params, id: newId(), saved: false, draft, members: [], bookings: [] }
+      const next = trip ? { ...trip, ...params, draft: await createDraft(params) } : await newTrip(params)
       update((s) => ({ ...s, trips: trip ? s.trips.map((x) => (x.id === trip.id ? next : x)) : [next, ...s.trips] }))
       go('draft', next.id)
     } catch {
