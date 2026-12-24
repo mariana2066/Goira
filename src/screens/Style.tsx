@@ -118,7 +118,7 @@ export function Style({ trip }: { trip?: Trip }) {
             <Button icon={Plus} onClick={addOther}>{t('style.add')}</Button>
           </div>
         </div>
-        <p className="privacy"><Lock size={20} strokeWidth={1.6} aria-hidden />{t('style.privacy')}</p>
+        <p className="privacy"><Lock size={20} strokeWidth={1.5} aria-hidden />{t('style.privacy')}</p>
         <Button type="submit" variant="primary" size="l">{t('style.submit')}</Button>
       </form>
     </Layout>

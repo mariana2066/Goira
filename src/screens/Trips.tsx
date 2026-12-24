@@ -15,7 +15,7 @@ export function Trips() {
       <Title>{t('home.title')}</Title>
       {state.trips.length === 0 ? (
         <div className="empty">
-          <span className="empty-icon"><Luggage size={24} strokeWidth={1.75} aria-hidden /></span>
+          <span className="empty-icon"><Luggage size={24} strokeWidth={1.5} aria-hidden /></span>
           <h2>{t('home.empty')}</h2>
           <p>{t('home.emptyText')}</p>
           <LinkButton variant="primary" icon={Plus} href={href('new')}>{t('home.create')}</LinkButton>

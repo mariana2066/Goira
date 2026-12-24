@@ -7,7 +7,7 @@ type Look = { variant?: Variant; size?: 'm' | 'l'; icon?: LucideIcon }
 export function Button({ variant = 'outline', size = 'm', icon: Icon, children, className = '', ...rest }: Look & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button type="button" className={`button ${variant} size-${size} ${className}`} {...rest}>
-      {Icon && <Icon size={20} strokeWidth={1.6} aria-hidden />}
+      {Icon && <Icon size={20} strokeWidth={1.5} aria-hidden />}
       {children}
     </button>
   )
@@ -16,7 +16,7 @@ export function Button({ variant = 'outline', size = 'm', icon: Icon, children, 
 export function LinkButton({ variant = 'outline', size = 'm', icon: Icon, children, ...rest }: Look & AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
     <a className={`button ${variant} size-${size}`} {...rest}>
-      {Icon && <Icon size={20} strokeWidth={1.6} aria-hidden />}
+      {Icon && <Icon size={20} strokeWidth={1.5} aria-hidden />}
       {children}
     </a>
   )
@@ -25,7 +25,7 @@ export function LinkButton({ variant = 'outline', size = 'm', icon: Icon, childr
 export function IconButton({ icon: Icon, label, className = '', ...rest }: { icon: LucideIcon; label: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button type="button" className={`icon-button ${className}`} aria-label={label} title={label} {...rest}>
-      <Icon size={20} strokeWidth={1.6} aria-hidden />
+      <Icon size={20} strokeWidth={1.5} aria-hidden />
     </button>
   )
 }
@@ -116,7 +116,7 @@ export function ChipGroup<T extends string>(props: {
               onChange={() => props.onToggle(value)}
               aria-invalid={props.error ? true : undefined}
             />
-            <Icon className="chip-icon" size={20} strokeWidth={1.6} aria-hidden />
+            <Icon className="chip-icon" size={20} strokeWidth={1.5} aria-hidden />
             <CheckCircle2 className="chip-check" size={20} strokeWidth={2} aria-hidden />
             {label}
           </label>
@@ -142,7 +142,7 @@ export function Alert({ tone = 'info', children }: { tone?: keyof typeof ALERT_I
   const Icon = ALERT_ICONS[tone]
   return (
     <div className={`alert ${tone}`}>
-      <Icon size={20} strokeWidth={1.6} aria-hidden />
+      <Icon size={20} strokeWidth={1.5} aria-hidden />
       <div>{children}</div>
     </div>
   )

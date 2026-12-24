@@ -111,9 +111,12 @@
   --radius-xl: 1.75rem;
   --radius-full: 62.5rem;
 
-  --shadow-card: 0 1px 2px #2b21780f;
   --shadow-raised: 0 12px 32px -8px #2b217833, 0 2px 6px #2b21780f;
 
+  /* Geologica is a sturdy face: its 300 reads like the regular of other fonts. Strong is only for key numbers and the current step. */
+  --weight-regular: 300;
+  --weight-strong: 400;
+  --weight-heading: 400;
   --font-serif: 'Source Serif 4 Variable', Georgia, serif;
   --font-sans: 'Geologica Variable', system-ui, sans-serif;
 }

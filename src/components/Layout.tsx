@@ -41,7 +41,7 @@ function MainMenu({ page, id }: { page: Page; id: string }) {
 
   const link = ({ page: to, label, icon: Icon, soon }: Section) => (
     <a className="nav-link" href={href(to)} aria-current={page === to ? 'page' : to === 'inspiration' && page === 'guide' ? 'true' : undefined}>
-      <Icon size={20} strokeWidth={1.6} aria-hidden />
+      <Icon size={20} strokeWidth={1.5} aria-hidden />
       {t(label)}
       {soon && <span className="nav-soon">{t('nav.soon')}</span>}
     </a>
@@ -204,7 +204,7 @@ export function Layout({ step, back, wide, children }: { step?: Step; back?: [Pa
         {step && <Stepper {...step} />}
         {back && (
           <a className="back" href={href(...back)}>
-            <ArrowLeft size={20} strokeWidth={1.6} aria-hidden />
+            <ArrowLeft size={20} strokeWidth={1.5} aria-hidden />
             {t('app.back')}
           </a>
         )}

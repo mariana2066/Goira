@@ -19,7 +19,7 @@ export function TripCards({ trips, heading: Heading = 'h2' }: { trips: Trip[]; h
           <a className="trip-card" href={tripHref(trip)}>
             <Cover destination={trip.destination} />
             <Heading>{destinationName(trip.destination, lang)}</Heading>
-            <p><CalendarDays size={20} strokeWidth={1.6} aria-hidden />{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</p>
+            <p><CalendarDays size={20} strokeWidth={1.5} aria-hidden />{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</p>
             {!trip.saved && <Badge tone="warning">{t('home.unsaved')}</Badge>}
           </a>
         </li>
@@ -37,7 +37,7 @@ export function GuideCards({ guides, heading: Heading = 'h2' }: { guides: Guide[
           <a className="trip-card" href={href('guide', guide.id)}>
             <Cover destination={guide.en} />
             <Heading>{guide[lang]}</Heading>
-            <p><MapPin size={20} strokeWidth={1.6} aria-hidden />{t('guide.places', { n: guide.places.length })}</p>
+            <p><MapPin size={20} strokeWidth={1.5} aria-hidden />{t('guide.places', { n: guide.places.length })}</p>
             <span className="badges">
               {guideTags(guide).slice(0, 2).map((tag) => <Badge key={tag} tone="brand">{t(`style.interest.${tag}`)}</Badge>)}
             </span>

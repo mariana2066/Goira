@@ -44,17 +44,19 @@ export function Home() {
         <form className="home-text" onSubmit={plan}>
           <Title>{t('start.title')}</Title>
           <p id={`${id}-lead`}>{t('start.lead')} {!state.user && t('start.guest')}</p>
-          <textarea
-            className="input"
-            rows={3}
-            maxLength={1000}
-            aria-label={t('trip.prompt')}
-            aria-describedby={`${id}-lead`}
-            placeholder={t('trip.promptPlaceholder')}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-          />
-          <Button type="submit" variant="primary" size="l" icon={Sparkles} aria-disabled={busy}>{t(busy ? 'trip.busy' : 'start.submit')}</Button>
+          <div className="composer">
+            <textarea
+              className="input"
+              rows={3}
+              maxLength={1000}
+              aria-label={t('trip.prompt')}
+              aria-describedby={`${id}-lead`}
+              placeholder={t('trip.promptPlaceholder')}
+              value={text}
+              onChange={(event) => setText(event.target.value)}
+            />
+            <Button type="submit" variant="primary" icon={Sparkles} aria-disabled={busy}>{t(busy ? 'trip.busy' : 'start.submit')}</Button>
+          </div>
           <div className="examples">
             <p id={`${id}-examples`}>{t('trip.examples')}</p>
             <ul aria-labelledby={`${id}-examples`}>
@@ -71,7 +73,7 @@ export function Home() {
         <section className="block" aria-labelledby={`${id}-trips`}>
           <div className="card-head">
             <h2 id={`${id}-trips`}>{t('start.continue')}</h2>
-            <LinkButton variant="ghost" href={href('trips')}>{t('start.allTrips')}<ArrowRight size={20} strokeWidth={1.6} aria-hidden /></LinkButton>
+            <LinkButton variant="ghost" href={href('trips')}>{t('start.allTrips')}<ArrowRight size={20} strokeWidth={1.5} aria-hidden /></LinkButton>
           </div>
           <TripCards trips={state.trips.slice(0, SHOWN)} heading="h3" />
         </section>
@@ -80,7 +82,7 @@ export function Home() {
       <section className="block" aria-labelledby={`${id}-guides`}>
         <div className="card-head">
           <h2 id={`${id}-guides`}>{t('start.guides')}</h2>
-          <LinkButton variant="ghost" href={href('inspiration')}>{t('start.allGuides')}<ArrowRight size={20} strokeWidth={1.6} aria-hidden /></LinkButton>
+          <LinkButton variant="ghost" href={href('inspiration')}>{t('start.allGuides')}<ArrowRight size={20} strokeWidth={1.5} aria-hidden /></LinkButton>
         </div>
         <form
           className="search-form"

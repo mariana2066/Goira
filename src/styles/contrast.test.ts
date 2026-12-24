@@ -30,7 +30,7 @@ const TEXT: [string, string][] = [
   ['link', 'surface'], ['link', 'surface-page'], ['link', 'surface-hover'],
   ['text-on-action', 'action'], ['text-on-action', 'action-hover'], ['text-on-action', 'action-pressed'],
   ['text-on-action', 'danger'], ['text-on-action', 'danger-hover'],
-  ['tonal-text', 'tonal'], ['tonal-text', 'tonal-hover'],
+  ['tonal-text', 'brand-bg'], ['tonal-text', 'tonal'], ['tonal-text', 'tonal-hover'],
   ['danger', 'surface'],
   ...['brand', 'success', 'warning', 'info', 'error', 'lime', 'peach', 'pink'].map((x): [string, string] => [`${x}-text`, `${x}-bg`]),
 ]

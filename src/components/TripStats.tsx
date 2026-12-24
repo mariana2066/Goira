@@ -21,7 +21,7 @@ export function TripStats({ trip }: { trip: Trip }) {
     <ul className="stats">
       {stats.map(([Icon, tone, value, label]) => (
         <li key={label}>
-          <span className={`icon-tile ${tone}`}><Icon size={24} strokeWidth={1.75} aria-hidden /></span>
+          <span className={`icon-tile ${tone}`}><Icon size={24} strokeWidth={1.5} aria-hidden /></span>
           <span>
             <strong>{value}</strong> <span>{label}</span>
           </span>

@@ -34,7 +34,7 @@ export function SearchPage({ words: initial }: { words: string }) {
               <li key={`${guide.id}:${place.id}`}>
                 <a className="card place-link" href={href('guide', guide.id)}>
                   <h3>{place[lang]}</h3>
-                  <p><MapPin size={20} strokeWidth={1.6} aria-hidden />{guide[lang]}</p>
+                  <p><MapPin size={20} strokeWidth={1.5} aria-hidden />{guide[lang]}</p>
                 </a>
               </li>
             ))}
