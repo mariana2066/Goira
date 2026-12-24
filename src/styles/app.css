@@ -40,10 +40,10 @@ h1:focus-visible, h2:focus-visible, main:focus-visible { outline: none; box-shad
 .lang-switch button { min-width: var(--target); min-height: 2.25rem; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-full); background: none; font-weight: var(--weight-regular); cursor: pointer; }
 .lang-switch button:hover { background: var(--surface-soft); }
 .lang-switch button:focus-visible { border-radius: var(--radius-full); }
-.lang-switch [aria-pressed='true'], .lang-switch [aria-pressed='true']:hover { background: var(--surface-hover); }
+.lang-switch [aria-pressed='true'], .lang-switch [aria-pressed='true']:hover { background: var(--surface-selected); }
 .nav-link { display: flex; align-items: center; gap: var(--space-3); min-height: var(--target); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); color: var(--text-muted); font-weight: var(--weight-regular); line-height: 1.25rem; text-decoration: none; }
 .nav-link:hover { background: var(--surface-soft); }
-.nav-link[aria-current] { background: var(--surface-hover); color: var(--text); }
+.nav-link[aria-current] { background: var(--surface-selected); color: var(--text); }
 .nav-link[aria-current] svg:first-child { color: var(--action); }
 .nav-link:focus-visible { border-radius: var(--radius-md); }
 .nav-link .photo { width: 2rem; height: 2rem; border-radius: var(--radius-sm); }
