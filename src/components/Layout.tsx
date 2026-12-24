@@ -1,12 +1,10 @@
 import { ArrowLeft, Bell, Heart, Check, Compass, House, LogIn, Luggage, Menu, Plus, Search, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { tripHref } from '../flow'
 import type { Key } from '../i18n'
-import { destinationName } from '../lib/destinations'
 import { go, href, parseRoute, useHash, type Page } from '../router'
 import { useStore } from '../store'
 import type { Lang } from '../types'
-import { Photo, PhotoCredits } from './Photo'
+import { PhotoCredits } from './Photo'
 import { Button, LinkButton } from './ui'
 
 type Section = { page: Page; label: Key; icon: LucideIcon; soon?: true }
@@ -23,8 +21,8 @@ const PERSONAL: Section[] = [
   { page: 'notifications', label: 'nav.notifications', icon: Bell, soon: true },
   { page: 'profile', label: 'nav.profile', icon: UserRound },
 ]
-/** The rest of the trips are one step away, on the Trips page. */
-const TRIPS_IN_MENU = 5
+/** A page inside a section keeps that section selected. */
+const PARENT: Partial<Record<Page, Page>> = { guide: 'inspiration', trip: 'trips' }
 /** These pages have a primary button of their own, and a page has only one. */
 const OWN_PRIMARY: Page[] = ['start', 'guide', 'signin', 'style', 'profile', 'join']
 
@@ -33,14 +31,14 @@ const LANGS: { value: Lang; short: string; name: string }[] = [
   { value: 'uk', short: 'УКР', name: 'Українська' },
 ]
 
-function MainMenu({ page, id }: { page: Page; id: string }) {
-  const { state, t, lang } = useStore()
+function MainMenu({ page }: { page: Page }) {
+  const { state, t } = useStore()
   const [open, setOpen] = useState(false)
   const hash = useHash()
   useEffect(() => setOpen(false), [hash])
 
   const link = ({ page: to, label, icon: Icon, soon }: Section) => (
-    <a className="nav-link" href={href(to)} aria-current={page === to ? 'page' : to === 'inspiration' && page === 'guide' ? 'true' : undefined}>
+    <a className="nav-link" href={href(to)} aria-current={page === to ? 'page' : PARENT[page] === to ? 'true' : undefined}>
       <Icon size={20} strokeWidth={1.5} aria-hidden />
       {t(label)}
       {soon && <span className="nav-soon">{t('nav.soon')}</span>}
@@ -51,23 +49,7 @@ function MainMenu({ page, id }: { page: Page; id: string }) {
       <Button className="menu-button" icon={Menu} aria-expanded={open} aria-controls="main-menu" onClick={() => setOpen(!open)}>{t('nav.open')}</Button>
       <nav id="main-menu" className={open ? 'side-nav open' : 'side-nav'} aria-label={t('app.menu')}>
         <ul>
-          {OPEN.map((section) => (
-            <li key={section.page}>
-              {link(section)}
-              {section.page === 'trips' && state.trips.length > 0 && (
-                <ul className="nav-trips">
-                  {state.trips.slice(0, TRIPS_IN_MENU).map((trip) => (
-                    <li key={trip.id}>
-                      <a className="nav-link" href={tripHref(trip)} aria-current={id === trip.id ? 'page' : undefined}>
-                        <Photo destination={trip.destination} />
-                        {destinationName(trip.destination, lang)}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
+          {OPEN.map((section) => <li key={section.page}>{link(section)}</li>)}
         </ul>
         <div className="nav-personal">
           {!state.user && <p id="nav-personal">{t('nav.account')}</p>}
@@ -108,7 +90,7 @@ function HeaderActions({ page }: { page: Page }) {
 }
 
 function Header({ shell }: { shell: boolean }) {
-  const { page, id } = parseRoute(useHash())
+  const { page } = parseRoute(useHash())
   const { state, t, space, leaveGuest, sync, retry } = useStore()
   const logo = (
     <a className="logo" href={href('start')} aria-label="Goira">
@@ -154,7 +136,7 @@ function Header({ shell }: { shell: boolean }) {
         {shell ? (
           <div className="side">
             {logo}
-            <MainMenu page={page} id={id} />
+            <MainMenu page={page} />
           </div>
         ) : (
           <>
