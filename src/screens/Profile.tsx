@@ -41,7 +41,7 @@ export function Profile() {
             </div>
             <div>
               <h3>{t('style.interests')}</h3>
-              <ul className="badges">{style.interests.map((x) => <li key={x}><Badge tone="brand">{t(`style.interest.${x}`)}</Badge></li>)}</ul>
+              <ul className="badges">{style.interests.map((x) => <li key={x}><Badge tone="accent">{t(`style.interest.${x}`)}</Badge></li>)}</ul>
             </div>
             <div>
               <h3>{t('profile.visited')}</h3>

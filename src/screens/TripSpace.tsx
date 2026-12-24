@@ -38,7 +38,7 @@ export function TripSpace({ trip }: { trip: Trip }) {
             <>
               <h3>{t('space.common')}</h3>
               {match.interests.length ? (
-                <ul className="badges">{match.interests.map((x) => <li key={x}><Badge tone="brand">{t(`style.interest.${x}`)}</Badge></li>)}</ul>
+                <ul className="badges">{match.interests.map((x) => <li key={x}><Badge tone="accent">{t(`style.interest.${x}`)}</Badge></li>)}</ul>
               ) : (
                 <p>{t('space.commonNone')}</p>
               )}

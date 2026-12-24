@@ -1,5 +1,5 @@
 import { CalendarDays, MapPin } from 'lucide-react'
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { tripHref } from '../flow'
 import type { Guide } from '../lib/guides'
 import { guideTags } from '../lib/guides'
@@ -8,18 +8,20 @@ import { destinationName } from '../lib/destinations'
 import { href } from '../router'
 import { useStore } from '../store'
 import type { Trip } from '../types'
-import { Cover, coverBase } from './Cover'
+import { Photo } from './Photo'
 import { Badge } from './ui'
 
 type Heading = 'h2' | 'h3'
 
-/** A tall picture that runs into a solid colour, with the text on that colour. */
+/** A tall photo with the text over a dark veil at its foot. */
 function CoverCard({ to, destination, title, heading: Heading, children }: { to: string; destination: string; title: string; heading: Heading; children: ReactNode }) {
   return (
-    <a className="cover-card" href={to} style={{ '--cover-base': coverBase(destination) } as CSSProperties}>
-      <Cover destination={destination} />
-      <Heading>{title}</Heading>
-      {children}
+    <a className="cover-card" href={to}>
+      <Photo destination={destination} />
+      <div className="cover-text">
+        <Heading>{title}</Heading>
+        {children}
+      </div>
     </a>
   )
 }
@@ -48,7 +50,7 @@ export function TripRows({ trips }: { trips: Trip[] }) {
       {trips.map((trip) => (
         <li key={trip.id}>
           <a className="trip-row" href={tripHref(trip)}>
-            <Cover destination={trip.destination} />
+            <Photo destination={trip.destination} />
             <span>
               <strong>{destinationName(trip.destination, lang)}</strong>
               <span className="hint">{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</span>

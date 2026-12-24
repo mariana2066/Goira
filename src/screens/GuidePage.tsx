@@ -22,7 +22,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
           {guide.places.map((place) => (
             <li className="card" key={place.id}>
               <h3>{place[lang]}</h3>
-              <span className="badges">{place.tags.map((tag) => <Badge key={tag} tone="brand">{t(`style.interest.${tag}`)}</Badge>)}</span>
+              <span className="badges">{place.tags.map((tag) => <Badge key={tag} tone="accent">{t(`style.interest.${tag}`)}</Badge>)}</span>
             </li>
           ))}
         </ul>

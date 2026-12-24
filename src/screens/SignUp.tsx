@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Artwork } from '../components/Artwork'
 import { GoogleMark } from '../components/GoogleMark'
 import { Layout } from '../components/Layout'
+import { Photo } from '../components/Photo'
 import { Alert, Button, TextField, Title, focusFirstError } from '../components/ui'
 import { isInvitation, nextAfterSave } from '../flow'
 import type { Key } from '../i18n'
@@ -88,7 +88,7 @@ export function SignUp({ trip }: { trip?: Trip }) {
   const asksName = trip !== undefined || !signedIn
   const problem = <div role="alert">{failure && <Alert tone="error">{t(failure)}</Alert>}</div>
   return (
-    <Layout step={step} back={!trip ? ['start', ''] : joining ? undefined : ['draft', trip.id]}>
+    <Layout photos step={step} back={!trip ? ['start', ''] : joining ? undefined : ['draft', trip.id]}>
       <Title>{t(!trip ? 'signin.title' : joining ? 'signup.titleJoin' : 'signup.title')}</Title>
       <p className="lead">{t(!trip ? 'signin.lead' : joining ? 'signup.leadJoin' : 'signup.lead', { place })}</p>
       <div className="card split-card">
@@ -111,7 +111,7 @@ export function SignUp({ trip }: { trip?: Trip }) {
             <Button type="submit" variant="primary" size="l" disabled={busy}>{t(!trip ? (signedIn ? 'app.toTrips' : 'home.signIn') : joining ? 'signup.submitJoin' : 'signup.submit')}</Button>
           </form>
         )}
-        <Artwork />
+        <Photo destination={trip?.destination || 'Greece'} />
       </div>
     </Layout>
   )

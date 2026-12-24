@@ -6,19 +6,19 @@
  */
 :root {
   /* 1. Palette */
-  --violet-50: #f5f4ff;
   --violet-100: #eceaff;
   --violet-200: #dddaff;
   --violet-300: #c6c1ff;
-  --violet-500: #7a6dee;
   --violet-600: #5a4be3;
   --violet-700: #4a3bc9;
   --violet-800: #3c2fa6;
   --violet-900: #2b2178;
+  --grey-50: #f5f5f6;
+  --grey-100: #ededef;
+  --grey-200: #e2e2e5;
   --ink-900: #1b1733;
   --ink-600: #5a5573;
   --ink-400: #837d9e;
-  --ink-150: #e4e1f1;
   --white: #ffffff;
   --mint-100: #dcf6ea;
   --mint-300: #aee9cf;
@@ -28,6 +28,7 @@
   --butter-100: #fff6cc;
   --butter-800: #6b4a00;
   --peach-200: #ffdcc2;
+  --peach-600: #d4620a;
   --peach-800: #83380a;
   --sky-100: #dcebff;
   --sky-800: #174a85;
@@ -38,18 +39,18 @@
   --red-800: #8f1a15;
 
   /* 2. Surfaces and text */
-  --surface-page: var(--violet-50);
+  --surface-page: var(--grey-50);
   --surface: var(--white);
-  --surface-soft: var(--violet-50);
-  --surface-hover: var(--violet-100);
-  --surface-selected: var(--violet-300);
+  --surface-soft: var(--grey-50);
+  --surface-hover: var(--grey-100);
+  --surface-current: var(--grey-200);
+  --surface-selected: var(--violet-100);
   --text: var(--ink-900);
   --text-muted: var(--ink-600);
   --text-on-action: var(--white);
   --link: var(--violet-700);
-  --border: var(--ink-150);
+  --border: var(--grey-200);
   --border-control: var(--ink-400);
-  --border-accent: var(--violet-500);
   --border-control-hover: var(--ink-600);
   --border-suggestion: var(--ink-400);
 
@@ -64,6 +65,9 @@
   --danger-hover: var(--red-800);
   --focus-ring: var(--violet-700);
   --focus-gap: var(--white);
+
+  /* The second colour of the brand. On white only for large text and graphics; small text uses the peach pair. */
+  --accent: var(--peach-600);
 
   /* Status and accent pairs: always use a background together with its own text colour. */
   --brand-bg: var(--violet-100);
@@ -87,19 +91,11 @@
   /* Chart colours: each at least 3:1 on white. */
   --chart-1: #5a4be3;
   --chart-2: #0b8f72;
-  --chart-3: #d4620a;
+  --chart-3: var(--peach-600);
   --chart-4: #c23fb3;
 
-  /* The foot of each trip picture. White text goes on it. */
-  --cover-1: #3c2fa6;
-  --cover-2: #33408f;
-  --cover-3: #54308f;
-  --cover-4: #2b2178;
-  --cover-tag: #ffffff29;
-
-  --gradient-dawn: linear-gradient(110deg, #d3ceff 0%, #ead9fb 55%, #ffdfca 100%);
-  --gradient-home: linear-gradient(180deg, var(--white) 0, var(--white) 35%, #ebe8ff 65%, #f6e9fb 88%, #ffeadb 100%);
-  --gradient-page: linear-gradient(180deg, #e6e2ff 0, #fbeef0 18rem, var(--violet-50) 36rem);
+  /* The veil over a photo, --ink-900 at 72%. White text stays readable on it over any photo. */
+  --scrim: #1b1733b8;
 
   /* Spacing: a 4 px grid */
   --space-1: 0.25rem;
@@ -121,8 +117,8 @@
   --radius-xl: 1.75rem;
   --radius-full: 62.5rem;
 
-  --shadow-field: 0 8px 24px -8px #2b217829;
-  --shadow-raised: 0 12px 32px -8px #2b217833, 0 2px 6px #2b21780f;
+  --shadow-field: 0 8px 24px -8px #1b17331f;
+  --shadow-raised: 0 12px 32px -8px #1b173329, 0 2px 6px #1b17330f;
 
   /* Geologica is a sturdy face: its 300 reads like the regular of other fonts. Strong is only for key numbers and the current step. */
   --weight-regular: 300;

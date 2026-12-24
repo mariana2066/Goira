@@ -6,7 +6,7 @@ import { destinationName } from '../lib/destinations'
 import { go, href, parseRoute, useHash, type Page } from '../router'
 import { useStore } from '../store'
 import type { Lang } from '../types'
-import { Cover } from './Cover'
+import { Photo, PhotoCredits } from './Photo'
 import { Button, LinkButton } from './ui'
 
 type Section = { page: Page; label: Key; icon: LucideIcon; soon?: true }
@@ -59,7 +59,7 @@ function MainMenu({ page, id }: { page: Page; id: string }) {
                   {state.trips.slice(0, TRIPS_IN_MENU).map((trip) => (
                     <li key={trip.id}>
                       <a className="nav-link" href={tripHref(trip)} aria-current={id === trip.id ? 'page' : undefined}>
-                        <Cover destination={trip.destination} />
+                        <Photo destination={trip.destination} />
                         {destinationName(trip.destination, lang)}
                       </a>
                     </li>
@@ -195,7 +195,7 @@ function Stepper({ flow, at }: Step) {
   )
 }
 
-export function Layout({ step, back, wide, children }: { step?: Step; back?: [Page, string]; wide?: boolean; children: ReactNode }) {
+export function Layout({ step, back, wide, photos, children }: { step?: Step; back?: [Page, string]; wide?: boolean; /** A step that shows a photo. Pages with the menu always can. */ photos?: boolean; children: ReactNode }) {
   const { t } = useStore()
   return (
     <div className={step ? 'page onboarding' : 'page shell'}>
@@ -209,6 +209,7 @@ export function Layout({ step, back, wide, children }: { step?: Step; back?: [Pa
           </a>
         )}
         {children}
+        {(!step || photos) && <PhotoCredits />}
       </main>
     </div>
   )

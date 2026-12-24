@@ -127,7 +127,7 @@ export function ChipGroup<T extends string>(props: {
   )
 }
 
-type Tone = 'success' | 'warning' | 'info' | 'brand' | 'neutral'
+type Tone = 'success' | 'warning' | 'info' | 'brand' | 'accent' | 'neutral'
 export function Badge({ tone, icon: Icon, children }: { tone: Tone; icon?: LucideIcon; children: ReactNode }) {
   return (
     <span className={`badge ${tone}`}>
