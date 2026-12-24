@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Cover } from './Cover'
+import { Photo } from './Photo'
 import { Title } from './ui'
 
 export function Hero({ destination, title, above, below, action }: { destination: string; title: string; above?: ReactNode; below?: ReactNode; action?: ReactNode }) {
@@ -11,7 +11,7 @@ export function Hero({ destination, title, above, below, action }: { destination
         {below && <p>{below}</p>}
         {action}
       </div>
-      <Cover destination={destination} />
+      <Photo destination={destination} />
     </div>
   )
 }

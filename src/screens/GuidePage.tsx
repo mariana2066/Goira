@@ -1,0 +1,32 @@
+import { Sparkles } from 'lucide-react'
+import { Hero } from '../components/Hero'
+import { Layout } from '../components/Layout'
+import { Badge, LinkButton } from '../components/ui'
+import type { Guide } from '../lib/guides'
+import { href } from '../router'
+import { useStore } from '../store'
+
+export function GuidePage({ guide }: { guide: Guide }) {
+  const { t, lang } = useStore()
+  return (
+    <Layout wide back={['inspiration', '']}>
+      <Hero
+        destination={guide.en}
+        title={guide[lang]}
+        below={t('guide.places', { n: guide.places.length })}
+        action={<LinkButton variant="primary" icon={Sparkles} href={href('new', guide[lang])}>{t('guide.plan')}</LinkButton>}
+      />
+      <section className="block" aria-labelledby="guide-places">
+        <h2 id="guide-places">{t('guide.what')}</h2>
+        <ul className="place-grid">
+          {guide.places.map((place) => (
+            <li className="card" key={place.id}>
+              <h3>{place[lang]}</h3>
+              <span className="badges">{place.tags.map((tag) => <Badge key={tag} tone="accent">{t(`style.interest.${tag}`)}</Badge>)}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </Layout>
+  )
+}

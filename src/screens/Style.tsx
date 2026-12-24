@@ -11,8 +11,8 @@ const INTEREST_ICONS: Record<Interest, LucideIcon> = {
   food: Utensils, art: Palette, history: Landmark, nature: TreePine, sea: Waves, active: Footprints, nightlife: Moon, shopping: ShoppingBag,
 }
 
-/** ON-05. The same survey for the person who created the trip and for the invited ones. */
-export function Style({ trip }: { trip: Trip }) {
+/** ON-05. The same survey for the person who created the trip and for the invited ones. Without a trip it is opened from the profile. */
+export function Style({ trip }: { trip?: Trip }) {
   const { state, t, lang, update } = useStore()
   const [budget, setBudget] = useState<BudgetStyle | null>(state.style?.budget ?? null)
   const [pace, setPace] = useState<Pace | null>(state.style?.pace ?? null)
@@ -21,8 +21,8 @@ export function Style({ trip }: { trip: Trip }) {
   const [other, setOther] = useState('')
   const [checked, setChecked] = useState(false)
 
-  const isOwner = trip.members.some((m) => m.id === state.user?.id && m.status === 'owner')
-  const planPlaces = trip.draft.days.flatMap((day) =>
+  const isOwner = trip?.members.some((m) => m.id === state.user?.id && m.status === 'owner')
+  const planPlaces = (trip?.draft.days ?? []).flatMap((day) =>
     day.items.flatMap(({ text }) => (typeof text !== 'string' && text.key.startsWith('place:') ? [text.key] : [])),
   )
   const visitedKeys = visited.flatMap((x) => (typeof x === 'string' ? [] : [x.key]))
@@ -46,11 +46,12 @@ export function Style({ trip }: { trip: Trip }) {
       style,
       trips: s.trips.map((x) => (x.members.some((m) => m.id === s.user?.id) ? withMe(x, answered, 'joined') : x)),
     }))
-    go(isOwner ? 'bookings' : 'trip', trip.id)
+    if (trip) go(isOwner ? 'bookings' : 'trip', trip.id)
+    else go('profile')
   }
 
   return (
-    <Layout step={isOwner ? { flow: 'organizer', at: 2 } : { flow: 'guest', at: 2 }}>
+    <Layout back={trip ? undefined : ['profile', '']} step={!trip ? undefined : isOwner ? { flow: 'organizer', at: 2 } : { flow: 'guest', at: 2 }}>
       <Title>{t('style.title')}</Title>
       <p className="lead">{t('style.lead')}</p>
       <form className="card stack" noValidate onSubmit={submit}>
@@ -117,7 +118,7 @@ export function Style({ trip }: { trip: Trip }) {
             <Button icon={Plus} onClick={addOther}>{t('style.add')}</Button>
           </div>
         </div>
-        <p className="privacy"><Lock size={20} strokeWidth={1.6} aria-hidden />{t('style.privacy')}</p>
+        <p className="privacy"><Lock size={20} strokeWidth={1.5} aria-hidden />{t('style.privacy')}</p>
         <Button type="submit" variant="primary" size="l">{t('style.submit')}</Button>
       </form>
     </Layout>

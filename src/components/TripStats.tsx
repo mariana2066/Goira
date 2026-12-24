@@ -11,7 +11,7 @@ export function TripStats({ trip }: { trip: Trip }) {
   const { person } = budgetTotals(trip)
   const of = (n: number, all: number) => t('stats.of', { n, all })
   const stats: [LucideIcon, string, string, string][] = [
-    [CalendarDays, 'brand', String(trip.draft.days.length), t('stats.days')],
+    [CalendarDays, 'accent', String(trip.draft.days.length), t('stats.days')],
     ...(trip.people ? [[Users, 'info', String(trip.people), t('stats.people')] as [LucideIcon, string, string, string]] : []),
     ...(person !== null ? [[Wallet, 'warning', formatMoney(person, trip.currency, lang), t('plan.perPerson')] as [LucideIcon, string, string, string]] : []),
     [CheckCircle2, 'success', of(items.filter((x) => x.decided).length, items.length), t('stats.decided')],
@@ -21,7 +21,7 @@ export function TripStats({ trip }: { trip: Trip }) {
     <ul className="stats">
       {stats.map(([Icon, tone, value, label]) => (
         <li key={label}>
-          <span className={`icon-tile ${tone}`}><Icon size={24} strokeWidth={1.75} aria-hidden /></span>
+          <span className={`icon-tile ${tone}`}><Icon size={24} strokeWidth={1.5} aria-hidden /></span>
           <span>
             <strong>{value}</strong> <span>{label}</span>
           </span>

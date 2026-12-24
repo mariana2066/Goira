@@ -1,13 +1,19 @@
 import { useEffect, useRef } from 'react'
 import { Layout } from './components/Layout'
 import { LinkButton, Title } from './components/ui'
+import { GUIDES } from './lib/guides'
 import { href, parseRoute, useHash, type Page } from './router'
 import { Bookings } from './screens/Bookings'
 import { DraftPlan } from './screens/DraftPlan'
 import { Friends } from './screens/Friends'
+import { GuidePage } from './screens/GuidePage'
+import { Home } from './screens/Home'
+import { Inspiration } from './screens/Inspiration'
 import { Join } from './screens/Join'
-import { Language } from './screens/Language'
+import { Planned } from './screens/Planned'
+import { Profile } from './screens/Profile'
 import { Review } from './screens/Review'
+import { SearchPage } from './screens/SearchPage'
 import { SignUp } from './screens/SignUp'
 import { Style } from './screens/Style'
 import { TripForm } from './screens/TripForm'
@@ -21,23 +27,33 @@ export function App() {
   const { state, lang, t, loading } = useStore()
   const hash = useHash()
   const { page, id } = parseRoute(hash)
-  const view = state.lang ? hash : 'language'
 
-  const shown = useRef(view)
+  const shown = useRef(hash)
   useEffect(() => {
     const title = document.querySelector<HTMLElement>('[data-page-title]')
     document.title = title ? `${title.textContent} · Goira` : 'Goira'
-    if (shown.current === view) return
-    shown.current = view
+    if (shown.current === hash) return
+    shown.current = hash
     window.scrollTo(0, 0)
     title?.focus({ preventScroll: true })
-  }, [view, lang])
+  }, [hash, lang])
 
-  if (!state.lang) return <Language />
-  if (page === 'join') return <Join code={id} />
-  if (page === 'signin') return <SignUp key="signin" />
-  if (page === 'trips' || (page === 'start' && state.trips.length > 0)) return <Trips />
-  if (page === 'new' || page === 'start') return <TripForm key="new" />
+  switch (page) {
+    case 'start': return <Home />
+    case 'inspiration': return <Inspiration />
+    case 'trips': return <Trips />
+    case 'search': return <SearchPage key={id} words={id} />
+    case 'assistant':
+    case 'saved':
+    case 'notifications': return <Planned page={page} />
+    case 'profile': return <Profile />
+    case 'join': return <Join code={id} />
+    case 'signin': return <SignUp key="signin" />
+    case 'new': return <TripForm key={`new-${id}`} prompt={id} />
+  }
+  if (page === 'style' && !id) return state.user ? <Style /> : <Profile />
+  const guide = page === 'guide' && GUIDES.find((x) => x.id === id)
+  if (guide) return <GuidePage guide={guide} />
 
   const trip = state.trips.find((x) => x.id === id)
   if (!trip && loading) {
