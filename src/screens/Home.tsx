@@ -61,8 +61,6 @@ export function Home() {
         </p>
       </div>
 
-      <Banner />
-
       <section className="escape" aria-labelledby={`${id}-escape`}>
         <div className="escape-head">
           <span className="round-icon"><Sparkles size={24} strokeWidth={1.5} aria-hidden /></span>
@@ -73,6 +71,8 @@ export function Home() {
         </div>
         <TripStarter />
       </section>
+
+      <Banner />
 
       <section className="block" aria-labelledby={`${id}-trips`}>
         <div className="section-head">
