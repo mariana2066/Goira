@@ -28,8 +28,8 @@ const task = (name: string): Task => ({ id: newId(), text: { key: `phrase:${name
  * Local stand-in for the AI service. It is async and may reject, like the real call will.
  * It never states prices, opening hours or bookings: only suggestions the group can change.
  */
-export async function createDraft(params: TripParams): Promise<Draft> {
-  const count = Math.min(tripLength(params.start, params.end) || DEFAULT_DAYS, MAX_DAYS)
+export async function createDraft(params: TripParams, days = DEFAULT_DAYS): Promise<Draft> {
+  const count = Math.min(tripLength(params.start, params.end) || days, MAX_DAYS)
   const destination = findDestination(params.destination)?.destination
   const wanted = WISH_TAGS.filter(([re]) => re.test(params.wishes)).map(([, tag]) => tag)
   const score = (place: Place) => place.tags.filter((tag) => wanted.includes(tag)).length
@@ -40,7 +40,7 @@ export async function createDraft(params: TripParams): Promise<Draft> {
     return place ? suggestion({ key: `place:${destination!.id}:${place.id}` }) : phrase(fallback)
   }
 
-  const days: Draft['days'] = Array.from({ length: count }, (_, index) => {
+  const plan: Draft['days'] = Array.from({ length: count }, (_, index) => {
     const items: PlanItem[] = []
     if (index === 0) {
       items.push(phrase('arrival'), nextPlace('walk'))
@@ -55,13 +55,13 @@ export async function createDraft(params: TripParams): Promise<Draft> {
   })
 
   return {
-    days,
+    days: plan,
     split: { stay: 38, tickets: 27, food: 20, fun: 15 },
     tasks: [task('taskTickets'), task('taskStay'), task('taskInsurance'), task('taskDocuments')],
   }
 }
 
-/** A new trip with its first draft. It stays in this browser until the person signs in to save it. */
-export const newTrip = async (params: TripParams): Promise<Trip> => ({
-  ...params, id: newId(), saved: false, draft: await createDraft(params), members: [], bookings: [],
+/** A new trip with its first draft; `days` is its length while the dates are open. It stays in this browser until the person signs in to save it. */
+export const newTrip = async (params: TripParams, days?: number): Promise<Trip> => ({
+  ...params, id: newId(), saved: false, draft: await createDraft(params, days), members: [], bookings: [],
 })

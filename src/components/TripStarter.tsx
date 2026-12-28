@@ -1,19 +1,22 @@
-import { ArrowRight, ArrowUpRight, MapPin, Mic, Minus, Plus, Sparkles, Square } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type FocusEvent, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { ArrowRight, ArrowUpRight, MapPin, Mic, Sparkles, Square } from 'lucide-react'
+import { useId, useRef, useState, type FormEvent } from 'react'
+import { monthName } from '../lib/calendar'
 import { formatRange } from '../lib/dates'
 import { DESTINATIONS } from '../lib/destinations'
 import { toParams, validate } from '../lib/tripValues'
 import { useSpeech } from '../lib/useSpeech'
 import { useTripValues } from '../lib/useTripValues'
+import type { Key } from '../i18n'
 import { go, href } from '../router'
 import { newTrip } from '../services/draft'
 import { useStore } from '../store'
+import { DatePicker, type When } from './DatePicker'
+import { MAX_PEOPLE, PeoplePicker, partySize, type Party } from './PeoplePicker'
 import { Alert, Button, ErrorText, Field, IconButton, TextField, focusFirstError } from './ui'
 
 const MAX_TEXT = 2000
 /** The counter appears when the text comes close to the limit. */
 const COUNT_FROM = 1800
-const MAX_PEOPLE = 50
 
 /** The form on the home page: one line with the free text, where, when and who. The text fills the other fields in as the person writes. */
 export function TripStarter() {
@@ -26,31 +29,30 @@ export function TripStarter() {
   const written = useRef('')
   const speech = useSpeech(lang, (spoken) => readPrompt([written.current, spoken].filter(Boolean).join(' ').slice(0, MAX_TEXT)))
 
-  const line = useRef<HTMLFormElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const close = (event: PointerEvent) => {
-      if (!line.current?.querySelector(`[aria-expanded='true']`)?.parentElement?.contains(event.target as Node)) setOpen(null)
-    }
-    document.addEventListener('pointerdown', close)
-    return () => document.removeEventListener('pointerdown', close)
-  }, [open])
+  const [flexible, setFlexible] = useState<When['flexible']>(null)
+  /** Who travels, once it was chosen in the window. A number from the text means that many adults. */
+  const [party, setParty] = useState<Party | null>(null)
 
   const name = state.user?.name.trim().split(/\s+/)[0]
   const people = Number(values.people) || 0
-  const dates = formatRange(values.start, values.end, lang)
+  const month = flexible?.month && monthName(flexible.month, lang)
+  const length = flexible && t(flexible.days === 1 ? 'when.day' : 'when.days', { n: flexible.days })
+  const dates = flexible ? [length, month].filter(Boolean).join(', ') : formatRange(values.start, values.end, lang)
+  /** Children, infants and pets, in words. A trip keeps only the number of people. */
+  const others = party ? (['children', 'infants', 'pets'] as const).filter((kind) => party[kind]).map((kind) => `${t(`who.${kind}`).toLowerCase()}: ${party[kind]}`) : []
 
   async function create(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (status === 'busy') return
     const found = validate(values)
     setErrors(found)
-    if (found.start || found.end) setOpen('when')
-    else if (found.people && !found.destination) setOpen('who')
     if (Object.keys(found).length) return focusFirstError(event.currentTarget)
     setStatus('busy')
     try {
-      const trip = await newTrip(toParams(values))
+      const params = toParams(values)
+      // What has no field of its own goes on with the wishes, so that the plan doesn't lose it.
+      params.wishes = [params.wishes, flexible && `${dates[0].toLowerCase()}${dates.slice(1)}`, ...others].filter(Boolean).join(', ')
+      const trip = await newTrip(params, flexible?.days)
       update((s) => ({ ...s, trips: [trip, ...s.trips] }))
       go('draft', trip.id)
     } catch {
@@ -58,30 +60,20 @@ export function TripStarter() {
     }
   }
 
-  /** A field whose details open in a small panel under it. */
-  const opens = (part: 'when' | 'who', label: string, value: string, empty: string, details: ReactNode) => (
-    <div
-      className="field opens"
-      onBlur={(event: FocusEvent<HTMLDivElement>) => {
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen((now) => (now === part ? null : now))
-      }}
-      onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-        if (event.key !== 'Escape' || open !== part) return
-        setOpen(null)
-        event.currentTarget.querySelector('button')?.focus()
-      }}
-    >
-      <button type="button" aria-expanded={open === part} aria-controls={`${id}-${part}`} onClick={() => setOpen(open === part ? null : part)}>
+  /** A field that opens a window. */
+  const opens = (part: 'when' | 'who', label: string, value: string, empty: string, error?: Key) => (
+    <div className="field opens">
+      <button type="button" aria-haspopup="dialog" data-invalid={error ? true : undefined} aria-describedby={error && `${id}-${part}-error`} onClick={() => setOpen(part)}>
         <span>{label}</span>
         <span className={value ? undefined : 'unset'}>{value || empty}</span>
       </button>
-      <div id={`${id}-${part}`} className="pop" hidden={open !== part}>{details}</div>
     </div>
   )
+  const whenError = errors.start ?? errors.end
 
   return (
     <>
-      <form ref={line} className="trip-line" noValidate onSubmit={create}>
+      <form className="trip-line" noValidate onSubmit={create}>
         <Field label={name ? t('starter.titleName', { name }) : t('starter.title')} note={prompt.length >= COUNT_FROM ? `${prompt.length}/${MAX_TEXT}` : undefined}>
           {(ids) => (
             <div className="own-text">
@@ -112,23 +104,8 @@ export function TripStarter() {
           )}
         </Field>
         <TextField label={t('starter.where')} icon={MapPin} list={`${id}-places`} placeholder={t('starter.whereEmpty')} maxLength={80} required autoComplete="off" aria-invalid={errors.destination ? true : undefined} aria-describedby={errors.destination && `${id}-where-error`} value={values.destination} onChange={(event) => set('destination', event.target.value)} />
-        {opens('when', t('starter.when'), dates, t('starter.whenEmpty'), (
-          <>
-            <TextField label={t('trip.start')} type="date" error={errors.start && t(errors.start)} value={values.start} onChange={(event) => set('start', event.target.value)} />
-            <TextField label={t('trip.end')} type="date" min={values.start || undefined} error={errors.end && t(errors.end)} value={values.end} onChange={(event) => set('end', event.target.value)} />
-          </>
-        ))}
-        {opens('who', t('starter.who'), people ? t(people === 1 ? 'starter.one' : 'starter.people', { n: people }) : '', t('starter.whoEmpty'), (
-          <>
-            <label htmlFor={`${id}-people`}>{t('trip.people')}</label>
-            <div className="count">
-              <IconButton icon={Minus} label={t('starter.fewer')} disabled={people < 1} onClick={() => set('people', people > 1 ? String(people - 1) : '')} />
-              <input id={`${id}-people`} className="input" inputMode="numeric" maxLength={3} placeholder="0" aria-invalid={errors.people ? true : undefined} aria-describedby={errors.people && `${id}-people-error`} value={values.people} onChange={(event) => set('people', event.target.value)} />
-              <IconButton icon={Plus} label={t('starter.more')} disabled={people >= MAX_PEOPLE} onClick={() => set('people', String(people + 1))} />
-            </div>
-            {errors.people && <ErrorText id={`${id}-people-error`}>{t(errors.people)}</ErrorText>}
-          </>
-        ))}
+        {opens('when', t('starter.when'), dates, t('starter.whenEmpty'), whenError)}
+        {opens('who', t('starter.who'), [people && t(people === 1 ? 'starter.one' : 'starter.people', { n: people }), party?.pets && `${t('who.pets').toLowerCase()}: ${party.pets}`].filter(Boolean).join(', '), t('starter.whoEmpty'), errors.people)}
         <Button type="submit" variant="primary" size="l" aria-disabled={status === 'busy'}>
           {t(status === 'busy' ? 'trip.busy' : 'starter.create')}
           <ArrowRight size={20} strokeWidth={1.5} aria-hidden />
@@ -136,6 +113,31 @@ export function TripStarter() {
       </form>
       <datalist id={`${id}-places`}>{DESTINATIONS.map((place) => <option key={place.id} value={place[lang]} />)}</datalist>
       {errors.destination && <ErrorText id={`${id}-where-error`}>{t(errors.destination)}</ErrorText>}
+      {whenError && <ErrorText id={`${id}-when-error`}>{t(whenError)}</ErrorText>}
+      {errors.people && <ErrorText id={`${id}-who-error`}>{t(errors.people)}</ErrorText>}
+      {open === 'when' && (
+        <DatePicker
+          when={{ start: values.start, end: values.end, flexible }}
+          onClose={() => setOpen(null)}
+          onChange={(when) => {
+            set('start', when.start)
+            set('end', when.end)
+            setFlexible(when.flexible)
+            setOpen(null)
+          }}
+        />
+      )}
+      {open === 'who' && (
+        <PeoplePicker
+          party={party ?? { adults: Math.min(Math.max(people, 1), MAX_PEOPLE), children: 0, infants: 0, pets: 0 }}
+          onClose={() => setOpen(null)}
+          onChange={(next) => {
+            set('people', String(partySize(next)))
+            setParty(next)
+            setOpen(null)
+          }}
+        />
+      )}
       <p className="trip-note" role="status">{speech.failed ? t('starter.micFail') : speech.listening ? t('starter.listening') : ''}</p>
       <div role="alert">{status === 'failed' && <Alert tone="error">{t('trip.fail')}</Alert>}</div>
       <p className="own-words">
