@@ -45,7 +45,7 @@
   --surface-hover: var(--sand-100);
   --surface-current: var(--sand-100);
   --surface-selected: var(--sand-200);
-  /* The button "Create a trip" and the ground under the wide photos. */
+  /* The ground under the wide photos. */
   --surface-dark: var(--forest-900);
   --surface-dark-raised: var(--forest-800);
   --text: var(--forest-900);
