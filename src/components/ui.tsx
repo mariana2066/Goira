@@ -152,5 +152,5 @@ export function Alert({ tone = 'info', children }: { tone?: keyof typeof ALERT_I
 
 /** After a failed submit, puts the cursor into the first field with an error. */
 export function focusFirstError(form: HTMLFormElement) {
-  requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus())
+  requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid]')?.focus())
 }
