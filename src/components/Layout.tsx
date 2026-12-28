@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, Bell, ChevronRight, Heart, Check, Compass, House, LogIn, Luggage, Menu, MessagesSquare, Plus, Search, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Bell, ChevronRight, Heart, Check, Compass, House, LogIn, Luggage, Menu, MessageCircle, Plus, Search, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Key } from '../i18n'
 import { go, href, parseRoute, useHash, type Page } from '../router'
@@ -15,7 +15,7 @@ const OPEN: Section[] = [
   { page: 'trips', label: 'nav.trips', icon: Luggage },
   { page: 'search', label: 'nav.search', icon: Search },
   { page: 'assistant', label: 'nav.assistant', icon: Sparkles, soon: true },
-  { page: 'chat', label: 'nav.chat', icon: MessagesSquare, soon: true },
+  { page: 'chat', label: 'nav.chat', icon: MessageCircle, soon: true },
 ]
 const PERSONAL: Section[] = [
   { page: 'saved', label: 'nav.saved', icon: Heart },
