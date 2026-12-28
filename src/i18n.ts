@@ -187,7 +187,6 @@ const en = {
   'profile.visitedNone': 'You haven’t added any places yet.',
 
   'home.title': 'Your trips',
-  'home.create': 'Create a trip',
   'home.createFirst': 'Create your first trip',
   'home.fromGuide': 'Or start from a guide',
   'home.empty': 'No trips yet',
@@ -627,7 +626,6 @@ const uk: Record<Key, string> = {
   'profile.visitedNone': 'Ви ще не додали жодного місця.',
 
   'home.title': 'Ваші поїздки',
-  'home.create': 'Створити поїздку',
   'home.createFirst': 'Створити першу поїздку',
   'home.fromGuide': 'Або почніть із гайда',
   'home.empty': 'Поїздок ще немає',
