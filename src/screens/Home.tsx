@@ -63,7 +63,7 @@ function Banner() {
       }}>
         <ul className="banner-track" ref={track} onScroll={scrolled} onTouchStart={byHand} onWheel={byHand}>
           {BANNER_SLIDES.map((slide, i) => {
-            const look = { '--focus': `${slide.focus}%`, '--top': `${slide.top}%` } as CSSProperties
+            const look = { '--focus': `${slide.focus}%`, '--top': typeof slide.top === 'number' ? `${slide.top}%` : slide.top } as CSSProperties
             return (
               <li key={slide.id} inert={i !== at}>
                 {slide.video ? (
