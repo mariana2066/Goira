@@ -97,8 +97,8 @@ function Banner() {
       </div>
       <div className="banner-text">
         <p className="eyebrow"><Compass size={16} strokeWidth={1.75} aria-hidden />{t('start.curiosity')}</p>
-        <h2 id="banner-title">{t('start.story1')} <em>{t('start.story2')}</em></h2>
-        <p>{t('start.storyLead')}</p>
+        <h2 id="banner-title">{t('start.plan')}</h2>
+        <p>{t('start.planLead')}</p>
       </div>
     </section>
   )
@@ -115,7 +115,6 @@ export function Home() {
     <Layout wide>
       <div className="intro">
         <div>
-          <p className="eyebrow dotted">{t('start.eyebrow')}</p>
           <Title>{t('start.title')} <em>{t(first ? 'start.first' : 'start.next')}</em></Title>
           <p className="lead">{t('start.lead')}</p>
         </div>
