@@ -23,19 +23,19 @@ function Banner() {
   const track = useRef<HTMLUListElement>(null)
   /** The place that a button is scrolling to. Until it is there, the places on the way don't count. */
   const goal = useRef<number | null>(null)
-  const video = useRef<HTMLVideoElement>(null)
+  const videos = useRef<(HTMLVideoElement | null)[]>([])
   const [stopped, setStopped] = useState(wantsStill)
   const all = BANNER_SLIDES.length
   const two = (n: number) => String(n).padStart(2, '0')
   const name = (id: string) => pick(id).map((place) => `${place[lang]}, ${place.country?.[lang]}`)[0]
 
-  // The video plays only while its place is in view and nobody has stopped it.
-  const moving = !stopped && !!BANNER_SLIDES[at].video
+  // A video plays only while its place is in view and nobody has stopped it.
   useEffect(() => {
     // A browser may refuse to start it by itself, for example to save power: then the button offers to play.
-    if (moving) video.current?.play().catch((error: Error) => error.name === 'NotAllowedError' && setStopped(true))
-    else video.current?.pause()
-  }, [moving])
+    const video = stopped ? null : videos.current[at]
+    video?.play().catch((error: Error) => error.name === 'NotAllowedError' && setStopped(true))
+    return () => video?.pause()
+  }, [at, stopped])
 
   const go = (step: number) => {
     const next = (at + step + all) % all
@@ -67,7 +67,7 @@ function Banner() {
             return (
               <li key={slide.id} inert={i !== at}>
                 {slide.video ? (
-                  <video ref={video} className="photo" src={slide.video} poster={slide.src} muted loop playsInline preload={stopped ? 'none' : 'auto'} aria-hidden tabIndex={-1} style={look} />
+                  <video ref={(node) => { videos.current[i] = node }} className="photo" src={slide.video} poster={slide.src} muted loop playsInline preload={stopped || i !== at ? 'none' : 'auto'} aria-hidden tabIndex={-1} style={look} />
                 ) : (
                   <img className="photo" src={slide.src} alt="" decoding="async" style={look} />
                 )}
