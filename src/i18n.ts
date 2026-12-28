@@ -54,6 +54,10 @@ const en = {
   'nav.open': 'Menu',
 
   'start.hello': 'Welcome back, {name}!',
+  'start.welcome': 'Welcome, {name}!',
+  'start.firstTitle': 'Plan your',
+  'start.firstAccent': 'first trip',
+  'start.firstLead': 'Say where you want to go, when and with whom, and Goira will draft a day-by-day plan.',
   'start.title': 'Where are',
   'start.titleAccent': 'we going?',
   'start.placeholder': 'Barcelona, 12–18 May, 4 people, beach and museums',
@@ -114,6 +118,8 @@ const en = {
 
   'home.title': 'Your trips',
   'home.create': 'Create a trip',
+  'home.createFirst': 'Create your first trip',
+  'home.fromGuide': 'Or start from a guide',
   'home.empty': 'No trips yet',
   'home.emptyText': 'Describe a trip in one sentence and Goira will put together a first plan.',
   'home.unsaved': 'Not saved yet',
@@ -419,6 +425,10 @@ const uk: Record<Key, string> = {
   'nav.open': 'Меню',
 
   'start.hello': 'З поверненням, {name}!',
+  'start.welcome': 'Вітаємо, {name}!',
+  'start.firstTitle': 'Сплануйте',
+  'start.firstAccent': 'першу поїздку',
+  'start.firstLead': 'Напишіть, куди, коли й з ким хочете поїхати, і Goira складе чернетку плану по днях.',
   'start.title': 'Куди',
   'start.titleAccent': 'їдемо?',
   'start.placeholder': 'Барселона, 12–18 травня, 4 людини, море і музеї',
@@ -479,6 +489,8 @@ const uk: Record<Key, string> = {
 
   'home.title': 'Ваші поїздки',
   'home.create': 'Створити поїздку',
+  'home.createFirst': 'Створити першу поїздку',
+  'home.fromGuide': 'Або почніть із гайда',
   'home.empty': 'Поїздок ще немає',
   'home.emptyText': 'Опишіть поїздку одним реченням, і Goira складе перший план.',
   'home.unsaved': 'Ще не збережено',

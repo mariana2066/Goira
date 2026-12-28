@@ -13,6 +13,17 @@ export function Photo({ destination }: { destination: string }) {
   )
 }
 
+const FIRST_TRIP = ['Lisbon', 'Carpathians', 'Greece']
+
+/** Three photos like prints on a table, for someone who has no trips yet. */
+export function PhotoFan() {
+  return (
+    <div className="photo-fan" aria-hidden>
+      {FIRST_TRIP.map((destination) => <Photo key={destination} destination={destination} />)}
+    </div>
+  )
+}
+
 /** The licence of the photos requires this list. Keep it on every page that shows a photo. */
 export function PhotoCredits() {
   const { t, lang } = useStore()

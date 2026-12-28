@@ -2,6 +2,7 @@ import { ArrowRight, Search, Sparkles } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
 import { GuideCards, TripRows } from '../components/Cards'
 import { Layout } from '../components/Layout'
+import { PhotoFan } from '../components/Photo'
 import { Button, IconButton, LinkButton, Title } from '../components/ui'
 import { GUIDES } from '../lib/guides'
 import { parseTrip } from '../lib/parseTrip'
@@ -16,11 +17,13 @@ const EXAMPLES = ['trip.example1', 'trip.example2', 'trip.example3'] as const
 
 /** The start of the app, for guests and for people with an account. */
 export function Home() {
-  const { state, t, lang, update } = useStore()
+  const { state, t, lang, update, loading } = useStore()
   const [text, setText] = useState('')
   const [words, setWords] = useState('')
   const [busy, setBusy] = useState(false)
   const id = useId()
+  // While the account loads, a returning person must not be greeted as a new one.
+  const first = state.trips.length === 0 && !(loading && state.user)
 
   async function plan(event: FormEvent) {
     event.preventDefault()
@@ -41,9 +44,10 @@ export function Home() {
   return (
     <Layout wide>
       <form className="home-hero" onSubmit={plan}>
-        {state.user?.name && <p className="hint">{t('start.hello', { name: state.user.name })}</p>}
-        <Title>{t('start.title')} <em>{t('start.titleAccent')}</em></Title>
-        <p className="hint" id={`${id}-lead`}>{t('start.lead')} {!state.user && t('start.guest')}</p>
+        {first && <PhotoFan />}
+        {state.user?.name && <p className="hint">{t(first ? 'start.welcome' : 'start.hello', { name: state.user.name })}</p>}
+        <Title>{t(first ? 'start.firstTitle' : 'start.title')} <em>{t(first ? 'start.firstAccent' : 'start.titleAccent')}</em></Title>
+        <p className="hint" id={`${id}-lead`}>{t(first ? 'start.firstLead' : 'start.lead')} {!state.user && t('start.guest')}</p>
         <div className="composer">
           <Sparkles size={20} strokeWidth={1.5} aria-hidden />
           <textarea

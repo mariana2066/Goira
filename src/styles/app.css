@@ -128,6 +128,7 @@ html:has(.action-bar) { scroll-padding-bottom: 8rem; }
 
 /* Home, guides, search */
 .main form.home-hero { gap: var(--space-4); align-items: center; padding: var(--space-12) 0 var(--space-8); text-align: center; }
+.main form.home-hero:has(.photo-fan) { padding-top: var(--space-8); }
 .home-hero h1 { font-size: 3.5rem; line-height: 4rem; }
 .home-hero > p { text-wrap: balance; }
 .home-hero h1 em { color: var(--accent); }
@@ -320,7 +321,14 @@ ol.bullets { list-style: decimal; }
 .trip-row > span { flex: 1; display: grid; justify-items: start; }
 .trip-row .badge { margin-top: var(--space-1); }
 .empty { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); padding: var(--space-16) var(--space-6); text-align: center; border: 1px solid var(--border); border-radius: var(--radius-xl); }
-.empty-icon { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--surface-soft); color: var(--action); }
+.empty h2 { font-size: 2rem; line-height: 2.5rem; }
+.empty p { max-width: 32rem; color: var(--text-muted); text-wrap: balance; }
+.photo-fan { display: flex; justify-content: center; margin-bottom: var(--space-4); }
+.photo-fan .photo { width: 7rem; height: 8.5rem; border: 4px solid var(--surface); border-radius: var(--radius-lg); box-shadow: var(--shadow-raised); }
+.photo-fan .photo:nth-child(1) { margin-right: calc(-1 * var(--space-5)); transform: translateY(var(--space-2)) rotate(-8deg); }
+.photo-fan .photo:nth-child(2) { z-index: 1; }
+.photo-fan .photo:nth-child(3) { margin-left: calc(-1 * var(--space-5)); transform: translateY(var(--space-2)) rotate(8deg); }
+.empty .photo-fan .photo { width: 9rem; height: 11rem; }
 .reset { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
 
 /* Wide windows: the header of a finished trip becomes a side menu */
@@ -362,6 +370,8 @@ ol.bullets { list-style: decimal; }
   .split-card .photo { order: -1; height: 10rem; min-height: 0; }
   .action-bar { position: static; }
   html:has(.action-bar) { scroll-padding-bottom: 0; }
+  .empty { padding-inline: var(--space-4); }
+  .empty .photo-fan .photo { width: 7rem; height: 8.5rem; }
   .hero { grid-template-columns: minmax(0, 1fr); }
   .hero-text { padding: var(--space-6); }
   .hero .photo { position: static; order: -1; width: calc(100% - 2 * var(--space-3)); height: 9rem; margin: var(--space-3) var(--space-3) 0; }
