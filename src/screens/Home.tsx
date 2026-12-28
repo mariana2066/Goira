@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, Compass, MapPin, Sparkles } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { GuideCards, NewTripCard, TripCard, nextTrip } from '../components/Cards'
 import { Layout } from '../components/Layout'
 import { TripIdeas } from '../components/TripIdeas'
@@ -19,6 +19,29 @@ const wantsStill = () => window.matchMedia?.('(prefers-reduced-motion: reduce)')
 /** How long a place stays before the next one takes over, and how long the change itself takes (the same as in app.css). */
 const STAY = 5000
 const FADE = 900
+
+/** The name in the place button. The names roll like a counter, and the width follows the one on show, so the button itself is never stretched and its corners stay as they are. */
+function PlaceNames({ names, at }: { names: string[]; at: number }) {
+  const items = useRef<(HTMLSpanElement | null)[]>([])
+  const [width, setWidth] = useState<number>()
+  const text = names.join()
+  useLayoutEffect(() => {
+    const measure = () => setWidth(Math.ceil(items.current[at]?.getBoundingClientRect().width ?? 0) || undefined)
+    measure()
+    // The font may come later than the page.
+    if (typeof ResizeObserver === 'undefined') return
+    const watch = new ResizeObserver(measure)
+    if (items.current[at]) watch.observe(items.current[at])
+    return () => watch.disconnect()
+  }, [at, text])
+  return (
+    <span className="banner-place-names" style={{ width }}>
+      {names.map((name, i) => (
+        <span key={i} ref={(node) => { items.current[i] = node }} className={i === at ? undefined : i < at ? 'above' : 'below'} aria-hidden={i !== at || undefined}>{name}</span>
+      ))}
+    </span>
+  )
+}
 
 /** The wide pictures under the form: three places that follow one another, each with a way to its guide. The text stays, the places change. */
 function Banner() {
@@ -149,9 +172,9 @@ function Banner() {
           <button type="button" className="banner-toggle" aria-label={t(stopped ? 'start.play' : 'start.pause')} onClick={() => dragged.current || setStopped(!stopped)} />
         </div>
         <a className="banner-place" href={href('guide', BANNER_SLIDES[at].id)}>
-          <MapPin size={20} strokeWidth={1.5} aria-hidden />
-          {name(BANNER_SLIDES[at].id)}
-          <ArrowUpRight size={20} strokeWidth={1.5} aria-hidden />
+          <MapPin key={at} className={drop.at === drop.from ? undefined : 'hop'} size={20} strokeWidth={1.5} aria-hidden />
+          <PlaceNames names={BANNER_SLIDES.map((slide) => name(slide.id) ?? '')} at={at} />
+          <span className="banner-place-arrow"><ArrowUpRight size={20} strokeWidth={1.5} aria-hidden /></span>
         </a>
         <div className="banner-dots" role="group" aria-label={t('start.places')} style={{ '--at': at, '--all': all } as CSSProperties}>
           {BANNER_SLIDES.map((slide, i) => (

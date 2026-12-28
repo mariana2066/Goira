@@ -165,8 +165,20 @@ html:has(.action-bar) { scroll-padding-bottom: 8rem; }
 .banner-drop > span { display: block; height: 100%; border-radius: var(--size); background: var(--accent); box-shadow: 0 0 var(--space-2) var(--scrim); }
 .banner-drop > .flow { animation: drop-flow 1s ease-in-out; }
 @keyframes drop-flow { 40% { transform: scaleY(0.5); } 78% { transform: scaleY(1.12); } 90% { transform: scaleY(0.96); } }
-.banner-place { right: var(--space-8); gap: var(--space-3); padding: var(--space-2) var(--space-4); text-decoration: none; }
-.banner-place:hover { background: var(--surface-dark); }
+.banner-place { right: var(--space-8); gap: var(--space-3); padding: var(--space-2) var(--space-4); text-decoration: none; transition: background-color 0.3s, border-color 0.3s; }
+.banner-place:hover { border-color: var(--text-on-dark); background: var(--surface-dark); }
+.banner-place > svg { flex: none; transition: transform 0.3s; }
+.banner-place > .hop { animation: pin-hop 0.8s cubic-bezier(0.45, 0, 0.2, 1); }
+.banner-place-names { display: grid; overflow: hidden; white-space: nowrap; transition: width 0.7s cubic-bezier(0.45, 0, 0.2, 1); }
+.banner-place-names > span { grid-area: 1 / 1; justify-self: start; transition: transform 0.7s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.5s; }
+.banner-place-names > .above { opacity: 0; transform: translateY(-100%); }
+.banner-place-names > .below { opacity: 0; transform: translateY(100%); }
+/* Under the pointer the arrow flies off and comes back from the other corner. */
+.banner-place-arrow { display: grid; flex: none; overflow: hidden; }
+.banner-place:is(:hover, :focus-visible) .banner-place-arrow svg { animation: arrow-fly 0.6s cubic-bezier(0.45, 0, 0.2, 1); }
+.banner-place:is(:hover, :focus-visible) > svg { transform: translateY(-2px); }
+@keyframes pin-hop { 35% { transform: translateY(-5px); } 70% { transform: translateY(1px); } }
+@keyframes arrow-fly { 49% { opacity: 1; transform: translate(110%, -110%); } 50% { opacity: 0; transform: translate(110%, -110%); } 51% { opacity: 0; transform: translate(-110%, 110%); } 52% { opacity: 1; transform: translate(-110%, 110%); } }
 .banner :focus-visible { box-shadow: 0 0 0 2px var(--surface-dark), 0 0 0 4px var(--focus-gap); }
 
 .hero { display: flex; flex-direction: column; gap: var(--space-8); }
@@ -611,5 +623,5 @@ html:has(.ask) { scroll-padding-bottom: 7rem; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .banner-dots button::before { transition: none; }
-  .banner-drop > .flow { animation: none; }
+  .banner-drop > .flow, .banner-place svg { animation: none !important; }
 }
