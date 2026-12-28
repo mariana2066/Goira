@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Compass, MapPin, Pause, Play, Sparkles } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Compass, MapPin, Sparkles } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { GuideCards, NewTripCard, TripCard, nextTrip } from '../components/Cards'
 import { Layout } from '../components/Layout'
@@ -29,9 +29,9 @@ function Banner() {
   const two = (n: number) => String(n).padStart(2, '0')
   const name = (id: string) => pick(id).map((place) => `${place[lang]}, ${place.country?.[lang]}`)[0]
 
-  // A video plays only while its place is in view and nobody has stopped it.
+  // A video plays only while its place is in view and nobody has stopped it. A click on it, or Space, stops and starts it.
   useEffect(() => {
-    // A browser may refuse to start it by itself, for example to save power: then the button offers to play.
+    // A browser may refuse to start it by itself, for example to save power: then a click starts it.
     const video = stopped ? null : videos.current[at]
     video?.play().catch((error: Error) => error.name === 'NotAllowedError' && setStopped(true))
     return () => video?.pause()
@@ -67,10 +67,13 @@ function Banner() {
             return (
               <li key={slide.id} inert={i !== at}>
                 {slide.video ? (
-                  <video ref={(node) => { videos.current[i] = node }} className="photo" poster={slide.src} muted loop playsInline preload={stopped || i !== at ? 'none' : 'auto'} aria-hidden tabIndex={-1} style={look}>
-                    <source media="(max-width: 48rem)" src={slide.video.small} />
-                    <source src={slide.video.src} />
-                  </video>
+                  <>
+                    <video ref={(node) => { videos.current[i] = node }} className="photo" poster={slide.src} muted loop playsInline preload={stopped || i !== at ? 'none' : 'auto'} aria-hidden tabIndex={-1} style={look}>
+                      <source media="(max-width: 48rem)" src={slide.video.small} />
+                      <source src={slide.video.src} />
+                    </video>
+                    <button type="button" className="banner-toggle" aria-label={t(stopped ? 'start.play' : 'start.pause')} onClick={() => setStopped(!stopped)} />
+                  </>
                 ) : (
                   <img className="photo" src={slide.src} alt="" decoding="async" style={look} />
                 )}
@@ -87,11 +90,6 @@ function Banner() {
           <button type="button" aria-label={t('start.prevPlace')} onClick={() => go(-1)}><ChevronLeft size={20} strokeWidth={1.5} aria-hidden /></button>
           <span className="banner-count" aria-hidden>{two(at + 1)} <span>/ {two(all)}</span></span>
           <button type="button" aria-label={t('start.nextPlace')} onClick={() => go(1)}><ChevronRight size={20} strokeWidth={1.5} aria-hidden /></button>
-          {BANNER_SLIDES[at].video && (
-            <button type="button" className="banner-play" aria-label={t(stopped ? 'start.play' : 'start.pause')} onClick={() => setStopped(!stopped)}>
-              {stopped ? <Play size={16} strokeWidth={1.75} aria-hidden /> : <Pause size={16} strokeWidth={1.75} aria-hidden />}
-            </button>
-          )}
           <span className="sr-only" aria-live="polite">{t('start.placeNow', { n: at + 1, all, place: name(BANNER_SLIDES[at].id) ?? '' })}</span>
         </div>
       </div>
