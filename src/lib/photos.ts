@@ -10,6 +10,8 @@ const FILES = import.meta.glob<string>('../assets/photos/*.webp', { eager: true,
 /** One photo per destination, from Flickr through the Open Images dataset. The file is src/assets/photos/<id>.webp. */
 export const PHOTOS: Photo[] = (
   [
+    // The same photo as Italy: it was taken in Amalfi.
+    ['amalfi', 'RAINBOW\'S END | amalfi', 'jopetsy', 'https://www.flickr.com/photos/jopetsy/7140909533', 28],
     ['barcelona', 'Casa Amatller et Casa Batllo', 'Frédérique Voisin-Demery', 'https://www.flickr.com/photos/vialbost/17374609014', 76],
     ['paris', 'La Tour Eiffel', 'NoirKitsuné', 'https://www.flickr.com/photos/lilivanili/313403548', 70],
     ['lisbon', 'Lisboa - Alfama', 'mat\'s eye', 'https://www.flickr.com/photos/matte0ne/9587516809', 60],
@@ -39,7 +41,7 @@ export const PHOTOS: Photo[] = (
     ['spain', 'Port Sea View - Costa Brava, Spain', 'Thomson Al Fresco', 'https://www.flickr.com/photos/65706232@N04/5981040423', 65],
     ['portugal', 'Porto - Cais da Ribeira 1', 'Áthila Armstrong', 'https://www.flickr.com/photos/athilaarmstrong/342981305', 62],
   ] as const
-).map(([id, title, author, page, focus]) => ({ id, title, author, page, focus, src: FILES[`../assets/photos/${id}.webp`] }))
+).map(([id, title, author, page, focus]) => ({ id, title, author, page, focus, src: FILES[`../assets/photos/${id === 'amalfi' ? 'italy' : id}.webp`] }))
 
 /** Only a destination that we know has a photo: a photo of another place would mislead. */
 export function photoOf(destination: string): Photo | undefined {

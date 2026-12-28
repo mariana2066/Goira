@@ -1,4 +1,5 @@
 import { Sparkles } from 'lucide-react'
+import { SaveButton } from '../components/Cards'
 import { Hero } from '../components/Hero'
 import { Layout } from '../components/Layout'
 import { Badge, LinkButton } from '../components/ui'
@@ -12,9 +13,15 @@ export function GuidePage({ guide }: { guide: Guide }) {
     <Layout wide back={['inspiration', '']}>
       <Hero
         destination={guide.en}
+        above={guide.country?.[lang]}
         title={guide[lang]}
-        below={t('guide.places', { n: guide.places.length })}
-        action={<LinkButton variant="primary" icon={Sparkles} href={href('new', guide[lang])}>{t('guide.plan')}</LinkButton>}
+        below={guide.line?.[lang]}
+        action={
+          <div className="actions start">
+            <LinkButton variant="primary" size="l" icon={Sparkles} href={href('new', guide[lang])}>{t('guide.plan')}</LinkButton>
+            <SaveButton guide={guide} />
+          </div>
+        }
       />
       <section className="block" aria-labelledby="guide-places">
         <h2 id="guide-places">{t('guide.what')}</h2>

@@ -41,13 +41,14 @@ export function Title({ children }: { children: ReactNode }) {
 
 type FieldProps = {
   label: string
+  icon?: LucideIcon
   note?: string
   hint?: ReactNode
   error?: string
   children: (ids: { id: string; 'aria-describedby'?: string; 'aria-invalid'?: true }) => ReactNode
 }
 
-export function Field({ label, note, hint, error, children }: FieldProps) {
+export function Field({ label, icon: Icon, note, hint, error, children }: FieldProps) {
   const id = useId()
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
@@ -55,6 +56,7 @@ export function Field({ label, note, hint, error, children }: FieldProps) {
   return (
     <div className="field">
       <label htmlFor={id}>
+        {Icon && <Icon size={16} strokeWidth={1.75} aria-hidden />}
         {label}
         {note && <span className="note"> · {note}</span>}
       </label>
@@ -78,9 +80,9 @@ export function ErrorText({ id, children }: { id?: string; children: ReactNode }
   )
 }
 
-export function TextField({ label, note, hint, error, ...rest }: Omit<FieldProps, 'children'> & InputHTMLAttributes<HTMLInputElement>) {
+export function TextField({ label, icon, note, hint, error, ...rest }: Omit<FieldProps, 'children'> & InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <Field label={label} note={note} hint={hint} error={error}>
+    <Field label={label} icon={icon} note={note} hint={hint} error={error}>
       {(ids) => <input className="input" {...ids} {...rest} />}
     </Field>
   )

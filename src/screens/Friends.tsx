@@ -51,7 +51,7 @@ export function Friends({ trip }: { trip: Trip }) {
           {(ids) => (
             <div className="inline-form">
               <input {...ids} ref={linkRef} className="input" readOnly value={link} placeholder={t('invite.preparing')} onFocus={(e) => e.target.select()} />
-              <Button variant="secondary" icon={Copy} disabled={!code} onClick={copy}>{t('invite.copy')}</Button>
+              <Button variant="outline" icon={Copy} disabled={!code} onClick={copy}>{t('invite.copy')}</Button>
             </div>
           )}
         </Field>

@@ -14,7 +14,7 @@ type Space = 'own' | 'guest'
 const KEYS: Record<Space, string> = { own: 'goira:v1', guest: 'goira:guest:v1' }
 const SYNCED_KEY = 'goira:synced:v1'
 const PENDING_KEY = 'goira:pending:v1'
-const EMPTY: AppState = { lang: null, user: null, style: null, trips: [] }
+const EMPTY: AppState = { lang: null, user: null, style: null, trips: [], saved: [] }
 
 function load<T extends object>(key: string, empty: T): T {
   try {
@@ -296,7 +296,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (hasChanges(newest().state, load<Synced>(SYNCED_KEY, NOTHING))) return
         await client?.auth.signOut({ scope: 'local' })
         save(SYNCED_KEY, null)
-        update((s) => ({ ...EMPTY, lang: s.lang, trips: s.trips.filter((x) => !x.saved) }))
+        update((s) => ({ ...EMPTY, lang: s.lang, saved: s.saved, trips: s.trips.filter((x) => !x.saved) }))
       },
     }),
     [state, lang, update, updateTrip, setAll, newest, space, online, loading, sync, refresh, signInFailed, inTurn, finish, send],

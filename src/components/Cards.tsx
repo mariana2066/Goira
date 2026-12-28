@@ -1,106 +1,86 @@
-import { CalendarDays, MapPin } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { ArrowRight, ArrowUpRight, CalendarDays, Heart, Plus } from 'lucide-react'
 import { tripHref } from '../flow'
+import { daysUntil, formatRange } from '../lib/dates'
+import { inPlace } from '../lib/destinations'
 import type { Guide } from '../lib/guides'
-import { guideTags } from '../lib/guides'
-import { formatRange, todayIso } from '../lib/dates'
-import { destinationName } from '../lib/destinations'
 import { href } from '../router'
 import { useStore } from '../store'
 import type { Trip } from '../types'
 import { Photo } from './Photo'
-import { Badge } from './ui'
 
 type Heading = 'h2' | 'h3'
-
-/** A tall photo with the text over a dark veil at its foot. */
-function CoverCard({ to, destination, title, heading: Heading, children }: { to: string; destination: string; title: string; heading: Heading; children: ReactNode }) {
-  return (
-    <a className="cover-card" href={to}>
-      <Photo destination={destination} />
-      <div className="cover-text">
-        <Heading>{title}</Heading>
-        {children}
-      </div>
-    </a>
-  )
-}
-
-export function TripCards({ trips, heading = 'h2' }: { trips: Trip[]; heading?: Heading }) {
-  const { t, lang } = useStore()
-  return (
-    <ul className="cover-grid">
-      {trips.map((trip) => (
-        <li key={trip.id}>
-          <CoverCard to={tripHref(trip)} destination={trip.destination} title={destinationName(trip.destination, lang)} heading={heading}>
-            <p><CalendarDays size={20} strokeWidth={1.5} aria-hidden />{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</p>
-            {!trip.saved && <Badge tone="warning">{t('home.unsaved')}</Badge>}
-          </CoverCard>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-/** The same trips in short rows, where they are not the main thing on the page. */
-export function TripRows({ trips }: { trips: Trip[] }) {
-  const { t, lang } = useStore()
-  return (
-    <ul className="trip-rows">
-      {trips.map((trip) => (
-        <li key={trip.id}>
-          <a className="trip-row" href={tripHref(trip)}>
-            <Photo destination={trip.destination} />
-            <span>
-              <strong>{destinationName(trip.destination, lang)}</strong>
-              <span className="hint">{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</span>
-              {!trip.saved && <Badge tone="warning">{t('home.unsaved')}</Badge>}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  )
-}
-
-const daysUntil = (iso: string) => Math.round((Date.parse(iso) - Date.parse(todayIso())) / 86_400_000)
 
 /** The soonest trip with dates, or the newest one when none has them. */
 export const nextTrip = (trips: Trip[]) =>
   trips.filter((x) => x.start && daysUntil(x.start) >= 0).sort((a, b) => a.start.localeCompare(b.start))[0] ?? trips[0]
 
-/** One trip as a dark card, with how much of its plan is decided and done. */
-export function NextTrip({ trip }: { trip: Trip }) {
+export function TripCard({ trip, heading: Heading = 'h2' }: { trip: Trip; heading?: Heading }) {
   const { t, lang } = useStore()
-  const marks = [...trip.draft.days.flatMap((day) => day.items.map((x) => x.decided)), ...trip.draft.tasks.map((x) => x.done)]
-  const ready = marks.length ? Math.round((marks.filter(Boolean).length / marks.length) * 100) : 0
-  const left = trip.start ? daysUntil(trip.start) : -1
+  const left = trip.saved && trip.start ? daysUntil(trip.start) : -1
   return (
-    <a className="next-trip" href={tripHref(trip)}>
+    <a className="trip-card" href={tripHref(trip)}>
       <Photo destination={trip.destination} />
-      <span className="next-body">
-        {left >= 0 && <span className="next-when">{new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(left, 'day')}</span>}
-        <strong>{destinationName(trip.destination, lang)}</strong>
-        <span className="next-dates">{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</span>
-        <span className="next-ready">{t('start.ready', { n: ready })}</span>
-        <span className="next-bar" aria-hidden><span style={{ width: `${ready}%` }} /></span>
+      <span className="trip-body">
+        <span className="eyebrow dotted">
+          {left >= 0 ? new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(left, 'day') : t(trip.saved ? 'card.saved' : 'card.draft')}
+        </span>
+        <Heading>{t('card.trip', { place: inPlace(trip.destination, lang) })}</Heading>
+        <span className="trip-dates"><CalendarDays size={20} strokeWidth={1.5} aria-hidden />{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</span>
+        <span className="more">{t(trip.saved ? 'card.open' : 'card.continue')}<ArrowRight size={20} strokeWidth={1.5} aria-hidden /></span>
+      </span>
+      <ArrowUpRight className="corner" size={20} strokeWidth={1.5} aria-hidden />
+    </a>
+  )
+}
+
+/** A dashed place for a trip that isn't there yet. */
+export function NewTripCard({ first }: { first?: boolean }) {
+  const { t } = useStore()
+  return (
+    <a className="new-trip" href={href('new')}>
+      <span className="ring"><Plus size={24} strokeWidth={1.5} aria-hidden /></span>
+      <span>
+        <strong>{t(first ? 'start.anotherFirst' : 'start.another')}</strong>
+        <span className="hint">{t('start.anotherLead')}</span>
       </span>
     </a>
   )
 }
 
-export function GuideCards({ guides, heading = 'h2' }: { guides: Guide[]; heading?: Heading }) {
-  const { t, lang } = useStore()
+export function SaveButton({ guide }: { guide: Guide }) {
+  const { state, t, lang, update } = useStore()
+  const saved = state.saved.includes(guide.id)
+  const label = t('card.save', { place: guide[lang] })
   return (
-    <ul className="cover-grid">
+    <button
+      type="button"
+      className="heart"
+      aria-label={label}
+      title={label}
+      aria-pressed={saved}
+      onClick={() => update((s) => ({ ...s, saved: s.saved.includes(guide.id) ? s.saved.filter((x) => x !== guide.id) : [...s.saved, guide.id] }))}
+    >
+      <Heart size={20} strokeWidth={1.75} aria-hidden />
+    </button>
+  )
+}
+
+export function GuideCards({ guides, heading: Heading = 'h2' }: { guides: Guide[]; heading?: Heading }) {
+  const { lang } = useStore()
+  return (
+    <ul className="guide-grid">
       {guides.map((guide) => (
-        <li key={guide.id}>
-          <CoverCard to={href('guide', guide.id)} destination={guide.en} title={guide[lang]} heading={heading}>
-            <p><MapPin size={20} strokeWidth={1.5} aria-hidden />{t('guide.places', { n: guide.places.length })}</p>
-            <span className="cover-tags">
-              {guideTags(guide).slice(0, 2).map((tag) => <span key={tag}>{t(`style.interest.${tag}`)}</span>)}
+        <li key={guide.id} className="guide-item">
+          <a className="guide-card" href={href('guide', guide.id)}>
+            <Photo destination={guide.en} />
+            <span className="guide-text">
+              <span className="eyebrow">{guide.country?.[lang]}</span>
+              <Heading>{guide[lang]}</Heading>
+              <span>{guide.line?.[lang]}</span>
             </span>
-          </CoverCard>
+            <ArrowUpRight className="corner" size={20} strokeWidth={1.75} aria-hidden />
+          </a>
+          <SaveButton guide={guide} />
         </li>
       ))}
     </ul>

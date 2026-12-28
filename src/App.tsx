@@ -13,6 +13,7 @@ import { Join } from './screens/Join'
 import { Planned } from './screens/Planned'
 import { Profile } from './screens/Profile'
 import { Review } from './screens/Review'
+import { Saved } from './screens/Saved'
 import { SearchPage } from './screens/SearchPage'
 import { SignUp } from './screens/SignUp'
 import { Style } from './screens/Style'
@@ -43,8 +44,8 @@ export function App() {
     case 'inspiration': return <Inspiration />
     case 'trips': return <Trips />
     case 'search': return <SearchPage key={id} words={id} />
+    case 'saved': return <Saved />
     case 'assistant':
-    case 'saved':
     case 'notifications': return <Planned page={page} />
     case 'profile': return <Profile />
     case 'join': return <Join code={id} />

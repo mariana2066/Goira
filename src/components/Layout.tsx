@@ -1,4 +1,4 @@
-import { ArrowLeft, Bell, Heart, Check, Compass, House, LogIn, Luggage, Menu, Plus, Search, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Bell, ChevronRight, Heart, Check, Compass, House, LogIn, Luggage, Menu, Plus, Search, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Key } from '../i18n'
 import { go, href, parseRoute, useHash, type Page } from '../router'
@@ -17,14 +17,14 @@ const OPEN: Section[] = [
   { page: 'assistant', label: 'nav.assistant', icon: Sparkles, soon: true },
 ]
 const PERSONAL: Section[] = [
-  { page: 'saved', label: 'nav.saved', icon: Heart, soon: true },
-  { page: 'notifications', label: 'nav.notifications', icon: Bell, soon: true },
+  { page: 'saved', label: 'nav.saved', icon: Heart },
+  { page: 'notifications', label: 'nav.notifications', icon: Bell },
   { page: 'profile', label: 'nav.profile', icon: UserRound },
 ]
 /** A page inside a section keeps that section selected. */
 const PARENT: Partial<Record<Page, Page>> = { guide: 'inspiration', trip: 'trips' }
-/** These pages have a primary button of their own, and a page has only one. */
-const OWN_PRIMARY: Page[] = ['start', 'guide', 'signin', 'style', 'profile', 'join']
+/** What the line at the top calls a page that has no section of its own. */
+const NAMES: Partial<Record<Page, Key>> = { start: 'start.space', guide: 'nav.inspiration', trip: 'nav.trips', join: 'nav.trips', signin: 'signin.title', signup: 'signin.title', style: 'nav.profile' }
 
 const LANGS: { value: Lang; short: string; name: string }[] = [
   { value: 'en', short: 'EN', name: 'English' },
@@ -32,7 +32,7 @@ const LANGS: { value: Lang; short: string; name: string }[] = [
 ]
 
 function MainMenu({ page }: { page: Page }) {
-  const { state, t } = useStore()
+  const { t } = useStore()
   const [open, setOpen] = useState(false)
   const hash = useHash()
   useEffect(() => setOpen(false), [hash])
@@ -42,24 +42,26 @@ function MainMenu({ page }: { page: Page }) {
       <Icon size={20} strokeWidth={1.5} aria-hidden />
       {t(label)}
       {soon && <span className="nav-soon">{t('nav.soon')}</span>}
+      <span className="nav-dot" aria-hidden />
     </a>
   )
   return (
     <>
       <Button className="menu-button" icon={Menu} aria-expanded={open} aria-controls="main-menu" onClick={() => setOpen(!open)}>{t('nav.open')}</Button>
       <nav id="main-menu" className={open ? 'side-nav open' : 'side-nav'} aria-label={t('app.menu')}>
-        <ul>
+        <p className="eyebrow" id="nav-chapter">{t('nav.chapter')}</p>
+        <ul aria-labelledby="nav-chapter">
           {OPEN.map((section) => <li key={section.page}>{link(section)}</li>)}
         </ul>
-        <div className="nav-personal">
-          {!state.user && <p id="nav-personal">{t('nav.account')}</p>}
-          <ul aria-labelledby={state.user ? undefined : 'nav-personal'}>
-            {PERSONAL.map((section) => <li key={section.page}>{link(section)}</li>)}
-          </ul>
-        </div>
-        {state.trips.length > 0 && (
-          <LinkButton variant={OWN_PRIMARY.includes(page) ? 'secondary' : 'primary'} icon={Plus} href={href('new')}>{t('home.create')}</LinkButton>
-        )}
+        <p className="eyebrow" id="nav-yours">{t('nav.yours')}</p>
+        <ul aria-labelledby="nav-yours">
+          {PERSONAL.map((section) => <li key={section.page}>{link(section)}</li>)}
+        </ul>
+        <LinkButton variant="secondary" size="l" icon={Plus} href={href('new')}>{t('home.create')}</LinkButton>
+        <a className="somewhere" href={href('inspiration')}>
+          <Compass size={32} strokeWidth={1.5} aria-hidden />
+          {t('nav.somewhere')}
+        </a>
       </nav>
     </>
   )
@@ -83,20 +85,18 @@ function HeaderActions({ page }: { page: Page }) {
           <span>{state.user.name || state.user.email}</span>
         </a>
       ) : (
-        page !== 'signin' && page !== 'signup' && <LinkButton icon={LogIn} href={href('signin')}>{t('home.signIn')}</LinkButton>
+        page !== 'signin' && page !== 'signup' && <a className="account" href={href('signin')}><LogIn size={20} strokeWidth={1.5} aria-hidden />{t('home.signIn')}</a>
       )}
     </div>
   )
 }
 
+const Logo = () => <a className="logo" href={href('start')} aria-label="Goira">goira<span aria-hidden /></a>
+
 function Header({ shell }: { shell: boolean }) {
   const { page } = parseRoute(useHash())
   const { state, t, space, leaveGuest, sync, retry } = useStore()
-  const logo = (
-    <a className="logo" href={href('start')} aria-label="Goira">
-      goira<span>.</span>
-    </a>
-  )
+  const name = NAMES[page] ?? [...OPEN, ...PERSONAL].find((x) => x.page === page)?.label ?? 'start.space'
   return (
     <>
       <a
@@ -134,21 +134,31 @@ function Header({ shell }: { shell: boolean }) {
       </div>
       <header className={shell ? 'header shell-header' : 'header'}>
         {shell ? (
-          <div className="side">
-            {logo}
-            <MainMenu page={page} />
-          </div>
+          <>
+            <div className="side">
+              <Logo />
+              <MainMenu page={page} />
+            </div>
+            <div className="topbar">
+              <div className="crumbs">
+                <a href={href('start')} aria-label={t('nav.home')}><House size={20} strokeWidth={1.5} aria-hidden /></a>
+                <ChevronRight size={16} strokeWidth={1.5} aria-hidden />
+                <span>{t(name)}</span>
+              </div>
+              <HeaderActions page={page} />
+            </div>
+          </>
         ) : (
           <>
-            {logo}
+            <Logo />
             {state.trips.length > 0 && (
               <nav className="top-nav" aria-label={t('app.menu')}>
                 <LinkButton variant="ghost" icon={Luggage} href={href('trips')}>{t('nav.trips')}</LinkButton>
               </nav>
             )}
+            <HeaderActions page={page} />
           </>
         )}
-        <HeaderActions page={page} />
       </header>
     </>
   )
@@ -191,6 +201,13 @@ export function Layout({ step, back, wide, photos, children }: { step?: Step; ba
           </a>
         )}
         {children}
+        {!step && (
+          <footer className="footer">
+            <Logo />
+            <p>{t('footer.line')}</p>
+            <a className="eyebrow" href={href('inspiration')}>{t('footer.route')}<ArrowUpRight size={16} strokeWidth={1.5} aria-hidden /></a>
+          </footer>
+        )}
         {(!step || photos) && <PhotoCredits />}
       </main>
     </div>

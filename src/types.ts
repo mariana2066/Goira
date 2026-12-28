@@ -85,4 +85,6 @@ export type AppState = {
   user: User | null
   style: StyleProfile | null
   trips: Trip[]
+  /** Ids of the guides with a heart. They stay in this browser. */
+  saved: string[]
 }

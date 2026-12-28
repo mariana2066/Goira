@@ -1,4 +1,5 @@
 import { MapPin } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { DESTINATIONS } from '../lib/destinations'
 import { photoOf, PHOTO_LICENCE, PHOTOS } from '../lib/photos'
 import { useStore } from '../store'
@@ -7,7 +8,7 @@ import { useStore } from '../store'
 export function Photo({ destination }: { destination: string }) {
   const photo = photoOf(destination)
   return photo ? (
-    <img className="photo" src={photo.src} alt="" loading="lazy" decoding="async" style={{ objectPosition: `${photo.focus}% 35%` }} />
+    <img className="photo" src={photo.src} alt="" loading="lazy" decoding="async" style={{ '--focus': `${photo.focus}%` } as CSSProperties} />
   ) : (
     <span className="photo photo-none" aria-hidden><MapPin size={20} strokeWidth={1.5} /></span>
   )

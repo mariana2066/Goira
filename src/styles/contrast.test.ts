@@ -27,16 +27,16 @@ function contrast(a: string, b: string) {
 const TEXT: [string, string][] = [
   ...['surface', 'surface-page', 'surface-hover', 'surface-current', 'surface-selected', 'success-bg', 'mint-bg'].map((bg): [string, string] => ['text', bg]),
   ...['surface', 'surface-page', 'surface-hover', 'surface-current', 'success-bg'].map((bg): [string, string] => ['text-muted', bg]),
-  ['link', 'surface'], ['link', 'surface-page'], ['link', 'surface-hover'],
+  ['link', 'surface'], ['link', 'surface-page'], ['link-on-tint', 'surface-hover'],
   ['text-on-action', 'action'], ['text-on-action', 'action-hover'], ['text-on-action', 'action-pressed'],
   ['text-on-action', 'danger'], ['text-on-action', 'danger-hover'],
   ['tonal-text', 'brand-bg'], ['tonal-text', 'tonal'], ['tonal-text', 'tonal-hover'],
-  ['danger', 'surface'], ['link', 'surface-current'], ['text-muted', 'surface-soft'],
+  ['danger', 'surface'], ['link-on-tint', 'surface-selected'], ['text-muted', 'surface-soft'],
   ['text-on-dark', 'surface-dark'], ['text-on-dark-muted', 'surface-dark'], ['text-on-dark', 'surface-dark-raised'],
   ...['brand', 'success', 'warning', 'info', 'error', 'lime', 'peach', 'pink'].map((x): [string, string] => [`${x}-text`, `${x}-bg`]),
 ]
 const GRAPHICS: [string, string][] = [
-  ['accent', 'surface-current'], ['progress', 'surface-dark'], ['border-control', 'surface-current'],
+  ['accent', 'surface-current'], ['border-control', 'surface-current'],
   ['border-control', 'surface'], ['border-control', 'surface-page'],
   ['accent', 'surface'], ['accent', 'surface-page'],
   ['border-suggestion', 'surface'],

@@ -1,16 +1,8 @@
-import type { Interest } from '../types'
 import { DESTINATIONS, type Destination, type Place } from './destinations'
 
 /** A destination with a list of places. The rest of the known destinations have nothing to show yet. */
 export type Guide = Destination
 export const GUIDES: Guide[] = DESTINATIONS.filter((x) => x.places.length > 0)
-
-/** What the guide is mostly about: the interests of its places, the most frequent first. */
-export function guideTags(guide: Guide): Interest[] {
-  const counts = new Map<Interest, number>()
-  for (const tag of guide.places.flatMap((x) => x.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1)
-  return [...counts].sort(([, a], [, b]) => b - a).map(([tag]) => tag)
-}
 
 /** Lower case, without accents: "Krakow" finds "Kraków". Ukrainian ї and й stay letters of their own. */
 const plain = (text: string) =>

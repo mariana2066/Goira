@@ -1,6 +1,6 @@
 import { ArrowRight, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { TripCards } from '../components/Cards'
+import { NewTripCard, TripCard } from '../components/Cards'
 import { Layout } from '../components/Layout'
 import { PhotoFan } from '../components/Photo'
 import { Button, LinkButton, Title } from '../components/ui'
@@ -25,14 +25,17 @@ export function Trips() {
           <LinkButton variant="ghost" href={href('inspiration')}>{t('home.fromGuide')}<ArrowRight size={20} strokeWidth={1.5} aria-hidden /></LinkButton>
         </div>
       ) : (
-        <TripCards trips={state.trips} />
+        <ul className="trip-grid">
+          {state.trips.map((trip) => <li key={trip.id}><TripCard trip={trip} /></li>)}
+          <li><NewTripCard /></li>
+        </ul>
       )}
       {hasData && !(online && state.user) && (
         <div className="reset">
           {asking ? (
             <>
               <p>{t('home.resetAsk')}</p>
-              <Button variant="danger" onClick={() => { update((s) => ({ lang: s.lang, user: null, style: null, trips: [] })); setAsking(false) }}>
+              <Button variant="danger" onClick={() => { update((s) => ({ lang: s.lang, user: null, style: null, trips: [], saved: [] })); setAsking(false) }}>
                 {t('home.resetYes')}
               </Button>
               <Button variant="ghost" autoFocus onClick={() => setAsking(false)}>{t('home.resetNo')}</Button>

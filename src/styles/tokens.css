@@ -6,79 +6,79 @@
  */
 :root {
   /* 1. Palette */
-  --cream-50: #fff8f2;
-  --cream-100: #fff0e4;
-  --cream-200: #ffe3cf;
-  --cream-300: #fbcfb0;
-  --orange-400: #f58a4b;
-  --orange-600: #c4460c;
-  --orange-700: #a83a08;
-  --orange-800: #8a2f06;
-  --clay-500: #b26d47;
-  --clay-700: #8f5433;
-  --teal-100: #dcebe9;
-  --teal-200: #b9cfcd;
-  --teal-600: #4f6463;
-  --teal-800: #1b403f;
-  --teal-900: #12302f;
+  --paper: #f9f7f3;
+  --porcelain: #fffefc;
+  --sand-100: #f5e9dc;
+  --sand-200: #f7e5d6;
+  --sand-300: #edd3bf;
+  --stone-200: #e2ded7;
+  --stone-500: #8c857b;
+  --stone-600: #6d685e;
+  --stone-700: #57534b;
+  --terracotta-600: #a8593b;
+  --terracotta-700: #934a2e;
+  --terracotta-800: #783a22;
+  --forest-100: #e4ebe4;
+  --forest-200: #c9d3cb;
+  --forest-800: #31413a;
+  --forest-900: #202d25;
   --white: #ffffff;
-  --mint-100: #dcf6ea;
-  --mint-300: #aee9cf;
-  --mint-800: #0c5a40;
-  --lime-200: #e0f3b4;
-  --lime-800: #3f5208;
-  --butter-100: #fff6cc;
-  --butter-800: #6b4a00;
-  --sky-100: #dcebff;
-  --sky-800: #174a85;
-  --pink-200: #f8d9f6;
-  --pink-800: #7c2374;
-  --red-50: #ffe9e8;
-  --red-700: #b3231c;
-  --red-800: #8f1a15;
+  --mint-100: #e1eee3;
+  --mint-300: #bfdcc6;
+  --mint-800: #22563a;
+  --lime-200: #e6ebc8;
+  --lime-800: #46521a;
+  --butter-100: #f9eecb;
+  --butter-800: #684a0c;
+  --sky-100: #dfe9ee;
+  --sky-800: #23505f;
+  --rose-200: #f3dada;
+  --rose-800: #783038;
+  --red-50: #fbe6e2;
+  --red-700: #a92b20;
+  --red-800: #87211a;
 
   /* 2. Surfaces and text */
-  --surface-page: var(--white);
-  --surface: var(--white);
-  --surface-soft: var(--cream-50);
-  --surface-hover: var(--cream-100);
-  --surface-current: var(--cream-200);
-  --surface-selected: var(--cream-200);
-  /* The one dark card on a page: the nearest trip. */
-  --surface-dark: var(--teal-900);
-  --surface-dark-raised: var(--teal-800);
-  --text: var(--teal-900);
-  --text-muted: var(--teal-600);
+  --surface-page: var(--paper);
+  --surface: var(--porcelain);
+  --surface-soft: var(--paper);
+  --surface-hover: var(--sand-100);
+  --surface-current: var(--sand-100);
+  --surface-selected: var(--sand-200);
+  /* The button "Create a trip" and the ground under the wide photos. */
+  --surface-dark: var(--forest-900);
+  --surface-dark-raised: var(--forest-800);
+  --text: var(--forest-900);
+  --text-muted: var(--stone-600);
   --text-on-dark: var(--white);
-  --text-on-dark-muted: var(--teal-200);
+  --text-on-dark-muted: var(--forest-200);
   --text-on-action: var(--white);
-  --link: var(--orange-700);
-  --border: var(--cream-300);
-  --border-control: var(--clay-500);
-  --border-control-hover: var(--clay-700);
-  --border-suggestion: var(--clay-500);
+  --link: var(--terracotta-600);
+  /* Terracotta text on sand, where the lighter one is too pale. */
+  --link-on-tint: var(--terracotta-700);
+  --border: var(--stone-200);
+  --border-control: var(--stone-500);
+  --border-control-hover: var(--stone-700);
+  --border-suggestion: var(--stone-500);
 
   /* Actions */
-  --action: var(--orange-600);
-  --action-hover: var(--orange-700);
-  --action-pressed: var(--orange-800);
-  --tonal: var(--cream-200);
-  --tonal-hover: var(--cream-300);
-  --tonal-text: var(--orange-800);
+  --action: var(--terracotta-600);
+  --action-hover: var(--terracotta-700);
+  --action-pressed: var(--terracotta-800);
+  --tonal: var(--sand-100);
+  --tonal-hover: var(--sand-300);
+  --tonal-text: var(--terracotta-800);
   --danger: var(--red-700);
   --danger-hover: var(--red-800);
-  --focus-ring: var(--teal-900);
+  --focus-ring: var(--forest-900);
   --focus-gap: var(--white);
 
   /* The accented word of a heading and the dot of the logo. */
-  --accent: var(--orange-600);
-  /* Progress on the dark card. */
-  --progress: var(--orange-400);
-  --progress-track: var(--teal-600);
+  --accent: var(--terracotta-600);
 
   /* Status and accent pairs: always use a background together with its own text colour. */
-  --brand-bg: var(--teal-100);
-  --brand-text: var(--teal-900);
+  --brand-bg: var(--forest-100);
+  --brand-text: var(--forest-900);
   --success-bg: var(--mint-100);
   --success-text: var(--mint-800);
   --warning-bg: var(--butter-100);
@@ -89,20 +89,20 @@
   --error-text: var(--red-800);
   --lime-bg: var(--lime-200);
   --lime-text: var(--lime-800);
-  --peach-bg: var(--cream-200);
-  --peach-text: var(--orange-800);
-  --pink-bg: var(--pink-200);
-  --pink-text: var(--pink-800);
+  --peach-bg: var(--sand-100);
+  --peach-text: var(--terracotta-700);
+  --pink-bg: var(--rose-200);
+  --pink-text: var(--rose-800);
   --mint-bg: var(--mint-300);
 
   /* Chart colours: each at least 3:1 on white. */
-  --chart-1: var(--teal-900);
-  --chart-2: #0b8f72;
-  --chart-3: #d4620a;
-  --chart-4: #c23fb3;
+  --chart-1: var(--forest-900);
+  --chart-2: #4b8567;
+  --chart-3: #a8593b;
+  --chart-4: #9a7419;
 
-  /* The veil over a photo, --teal-900 at 72%. White text stays readable on it over any photo. */
-  --scrim: #12302fb8;
+  /* The veil over a photo, --forest-900 at 72%. White text stays readable on it over any photo. */
+  --scrim: #202d25b8;
 
   /* Spacing: a 4 px grid */
   --space-1: 0.25rem;
@@ -118,20 +118,22 @@
   /* The smallest side of anything that can be pressed. */
   --target: 2.75rem;
 
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 1.25rem;
-  --radius-xl: 1.75rem;
-  --radius-2xl: 2.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
   --radius-full: 62.5rem;
 
-  --shadow-field: 0 8px 24px -8px #12302f1f;
-  --shadow-raised: 0 12px 32px -8px #12302f29, 0 2px 6px #12302f0f;
+  --shadow-field: 0 8px 24px -8px #202d2514;
+  --shadow-raised: 0 12px 32px -8px #202d2526, 0 2px 6px #202d250d;
 
-  /* Geologica is a sturdy face: its 300 reads like the regular of other fonts. Strong is only for key numbers and the current step. */
-  --weight-regular: 300;
-  --weight-strong: 400;
-  --weight-heading: 400;
-  --font-serif: 'Source Serif 4 Variable', Georgia, serif;
-  --font-sans: 'Geologica Variable', system-ui, sans-serif;
+  /*
+   * DM Serif Display and DM Sans have no Cyrillic. Ukrainian letters come from Playfair Display and Onest.
+   * DM Serif Display has one weight, 400; Playfair Display looks as dark at 700. font-synthesis: none in app.css keeps them apart.
+   */
+  --weight-regular: 400;
+  --weight-strong: 500;
+  --weight-heading: 700;
+  --font-serif: 'DM Serif Display', 'Playfair Display Variable', Georgia, serif;
+  --font-sans: 'DM Sans Variable', 'Onest Variable', system-ui, sans-serif;
 }
