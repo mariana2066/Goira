@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowUpRight, Bell, ChevronRight, Heart, Check, Compass, House, LogIn, Luggage, Menu, MessageCircle, Plus, Search, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Bell, ChevronRight, Heart, Check, Compass, House, LogIn, Luggage, Menu, MessageCircle, Search, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { Key } from '../i18n'
 import { go, href, parseRoute, useHash, type Page } from '../router'
@@ -59,7 +59,6 @@ function MainMenu({ page }: { page: Page }) {
         <ul aria-labelledby="nav-yours">
           {PERSONAL.map((section) => <li key={section.page}>{link(section)}</li>)}
         </ul>
-        <LinkButton variant="secondary" size="l" icon={Plus} href={href('new')}>{t('home.create')}</LinkButton>
         <a className="somewhere" href={href('inspiration')}>
           <Compass size={32} strokeWidth={1.5} aria-hidden />
           {t('nav.somewhere')}
