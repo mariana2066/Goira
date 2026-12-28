@@ -140,20 +140,24 @@ html:has(.action-bar) { scroll-padding-bottom: 8rem; }
 .photo-credits li { padding: var(--space-1) 0; break-inside: avoid; }
 /* A wide photo. The dark ground on the left carries the text, and the photo comes out of it. */
 .banner { position: relative; display: flex; align-items: center; min-height: clamp(19rem, 24vw, 23.5rem); border-radius: var(--radius-xl); overflow: hidden; background: var(--surface-dark); color: var(--text-on-dark); }
-.banner .photo { position: absolute; inset: 0 0 0 auto; width: 80%; object-position: var(--focus, 50%) 80%; }
-.banner::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--surface-dark) 20%, var(--scrim) 42%, transparent 68%); }
-.banner-text { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); width: 58%; padding: var(--space-10); }
+/* No veil on the photo: the photos in BANNER_PHOTOS are dark enough on the left for white text. */
+.banner .photo { position: absolute; inset: 0; object-position: var(--focus) var(--top); }
+.banner-text { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); max-width: 68%; padding: var(--space-10); text-shadow: 0 0 var(--space-3) var(--scrim); }
 .banner .eyebrow { color: var(--text-on-dark); }
-.banner :is(h1, h2) { font-size: clamp(2.25rem, 1.25rem + 2.2vw, 3.125rem); line-height: 1.12; }
+.banner h2 { font-size: clamp(2.25rem, 1.25rem + 2.2vw, 3.125rem); line-height: 1.12; }
 .banner h2 em { display: block; }
-.banner-text .actions { margin-top: var(--space-2); }
 .banner-count { align-self: flex-start; min-width: var(--target); min-height: var(--target); margin: var(--space-4) 0 calc(-1 * var(--space-4)); padding: 0; border: 0; background: none; color: var(--text-on-dark); font-size: 0.875rem; letter-spacing: 0.14em; text-align: left; cursor: pointer; }
 .banner-count span { color: var(--text-on-dark-muted); }
 .banner-count:hover { text-decoration: underline; text-underline-offset: 0.3em; }
 .banner-place { position: absolute; right: var(--space-8); bottom: var(--space-8); z-index: 2; display: flex; align-items: center; gap: var(--space-3); min-height: 3rem; padding: var(--space-2) var(--space-4); border: 1px solid var(--text-on-dark-muted); border-radius: var(--radius-sm); background: var(--scrim); backdrop-filter: blur(8px); color: var(--text-on-dark); font-size: 0.875rem; text-decoration: none; }
 .banner-place:hover { background: var(--surface-dark); }
 .banner :focus-visible { box-shadow: 0 0 0 2px var(--surface-dark), 0 0 0 4px var(--focus-gap); }
-.banner h1:focus-visible { box-shadow: none; }
+
+.hero { display: flex; flex-direction: column; gap: var(--space-8); }
+.hero .photo { height: clamp(14rem, 24vw, 23.5rem); border-radius: var(--radius-xl); object-position: var(--focus, 50%) 60%; }
+.hero-text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.hero-text h1 { font-size: clamp(2.25rem, 1.25rem + 2.2vw, 3.125rem); line-height: 1.12; }
+.hero-text .actions { margin-top: var(--space-2); }
 
 /* Home, guides, search */
 .intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-4) var(--space-8); margin-bottom: var(--space-2); }
@@ -434,6 +438,14 @@ ol.bullets { list-style: decimal; }
   .trip-line .field:nth-child(n + 2) { border-top: 1px solid var(--border); }
   .trip-line .button { grid-column: 1 / -1; margin: 0 var(--space-3) var(--space-3); }
 }
+/* Narrower than this, the crop reaches the bright parts of the photos: the text moves under the photo. */
+@media (max-width: 78rem) {
+  .banner { flex-direction: column; align-items: stretch; border-radius: 0; background: none; color: var(--text); overflow: visible; }
+  .banner .photo { position: relative; height: clamp(14rem, 28vw, 19rem); border-radius: var(--radius-xl); }
+  .banner :is(.eyebrow, .banner-count, .banner-count span) { color: var(--text-muted); }
+  .banner-text { max-width: none; padding: var(--space-6) 0 0; text-shadow: none; }
+  .banner-place { right: auto; bottom: auto; top: var(--space-4); left: var(--space-4); }
+}
 @media (max-width: 60rem) {
   .plan { grid-template-columns: minmax(0, 1fr); }
   .stepper { display: flex; flex-wrap: wrap; gap: var(--space-2); overflow: visible; border-radius: 0; }
@@ -444,11 +456,6 @@ ol.bullets { list-style: decimal; }
   .topbar { flex: 1 1 100%; }
   .main { padding-top: var(--space-6); }
   .aside { display: none; }
-  .banner { flex-direction: column; align-items: stretch; }
-  .banner .photo { position: relative; width: 100%; height: 12rem; }
-  .banner::before { background: linear-gradient(transparent 4rem, var(--surface-dark) 12rem); }
-  .banner-text { width: auto; padding: var(--space-6); }
-  .banner-place { right: auto; bottom: auto; top: var(--space-4); left: var(--space-4); }
   .escape { padding: var(--space-6) var(--space-4) var(--space-4); }
   .escape-head .aside-note { display: none; }
   .trip-pair { grid-template-columns: minmax(0, 1fr); }

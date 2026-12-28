@@ -1,34 +1,34 @@
 import { ArrowDown, ArrowRight, ArrowUpRight, Compass, MapPin, Sparkles, Sun } from 'lucide-react'
-import { useId, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useId, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react'
 import { GuideCards, NewTripCard, TripCard, nextTrip } from '../components/Cards'
 import { Layout } from '../components/Layout'
-import { Photo } from '../components/Photo'
 import { Alert, Button, LinkButton, TextField, Title, focusFirstError } from '../components/ui'
 import { GUIDES } from '../lib/guides'
+import { BANNER_PHOTOS } from '../lib/photos'
 import { EMPTY, toParams, validate, type Errors } from '../lib/tripValues'
 import { go, href } from '../router'
 import { newTrip } from '../services/draft'
 import { useStore } from '../store'
 
 const pick = (...ids: string[]) => ids.flatMap((id) => GUIDES.find((x) => x.id === id) ?? [])
-const BANNER = pick('amalfi', 'rome', 'carpathians')
 const SHOWN = pick('amalfi', 'carpathians', 'paris')
 
 /** The photo at the top of the page: one of three places, each with a way to its guide. */
 function Banner() {
   const { t, lang } = useStore()
   const [at, setAt] = useState(0)
-  const place = BANNER[at]
+  const photo = BANNER_PHOTOS[at]
+  const [place] = pick(photo.id)
   const two = (n: number) => String(n).padStart(2, '0')
   return (
     <section className="banner" aria-labelledby="banner-title">
-      <Photo destination={place.en} />
+      <img className="photo" src={photo.src} alt="" decoding="async" style={{ '--focus': `${photo.focus}%`, '--top': `${photo.top}%` } as CSSProperties} />
       <div className="banner-text">
         <p className="eyebrow"><Compass size={16} strokeWidth={1.75} aria-hidden />{t('start.curiosity')}</p>
         <h2 id="banner-title">{t('start.story1')} <em>{t('start.story2')}</em></h2>
         <p>{t('start.storyLead')}</p>
-        <button type="button" className="banner-count" aria-label={t('start.nextPlace', { n: at + 1, all: BANNER.length })} onClick={() => setAt((at + 1) % BANNER.length)}>
-          {two(at + 1)} <span>/ {two(BANNER.length)}</span>
+        <button type="button" className="banner-count" aria-label={t('start.nextPlace', { n: at + 1, all: BANNER_PHOTOS.length })} onClick={() => setAt((at + 1) % BANNER_PHOTOS.length)}>
+          {two(at + 1)} <span>/ {two(BANNER_PHOTOS.length)}</span>
         </button>
       </div>
       <a className="banner-place" href={href('guide', place.id)}>

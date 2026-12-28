@@ -43,6 +43,20 @@ export const PHOTOS: Photo[] = (
   ] as const
 ).map(([id, title, author, page, focus]) => ({ id, title, author, page, focus, src: FILES[`../assets/photos/${id === 'amalfi' ? 'italy' : id}.webp`] }))
 
+const BANNER_FILES = import.meta.glob<string>('../assets/photos/banner/*.webp', { eager: true, import: 'default' })
+
+/**
+ * The wide photos on the home page. White text lies straight on them, without a veil,
+ * so a photo fits here only if its left half is calm and dark. No test checks that: look at the page and measure the contrast.
+ */
+export const BANNER_PHOTOS: (Photo & { /** The same as focus, from the top. */ top: number })[] = (
+  [
+    ['amalfi', 'Italy - Amalfi Coast - Wildflowers Hz', 'Gene', 'https://www.flickr.com/photos/geneandshari/1350974633', 0, 70],
+    ['paris', 'Sacre Coeur', 'Gabriel Flores Romero', 'https://www.flickr.com/photos/gabofr/41537839', 60, 10],
+    ['carpathians', 'Yaremche', 'Denys Zadorozhnyi', 'https://www.flickr.com/photos/zadorozhnyi/3507749577', 30, 30],
+  ] as const
+).map(([id, title, author, page, focus, top]) => ({ id, title, author, page, focus, top, src: BANNER_FILES[`../assets/photos/banner/${id}.webp`] }))
+
 /** Only a destination that we know has a photo: a photo of another place would mislead. */
 export function photoOf(destination: string): Photo | undefined {
   const id = findDestination(destination)?.destination.id
