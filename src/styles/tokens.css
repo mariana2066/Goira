@@ -6,19 +6,21 @@
  */
 :root {
   /* 1. Palette */
-  --violet-100: #eceaff;
-  --violet-200: #dddaff;
-  --violet-300: #c6c1ff;
-  --violet-600: #5a4be3;
-  --violet-700: #4a3bc9;
-  --violet-800: #3c2fa6;
-  --violet-900: #2b2178;
-  --grey-50: #f5f5f6;
-  --grey-100: #ededef;
-  --grey-200: #e2e2e5;
-  --ink-900: #1b1733;
-  --ink-600: #5a5573;
-  --ink-400: #837d9e;
+  --cream-50: #fff8f2;
+  --cream-100: #fff0e4;
+  --cream-200: #ffe3cf;
+  --cream-300: #fbcfb0;
+  --orange-400: #f58a4b;
+  --orange-600: #c4460c;
+  --orange-700: #a83a08;
+  --orange-800: #8a2f06;
+  --clay-500: #b26d47;
+  --clay-700: #8f5433;
+  --teal-100: #dcebe9;
+  --teal-200: #b9cfcd;
+  --teal-600: #4f6463;
+  --teal-800: #1b403f;
+  --teal-900: #12302f;
   --white: #ffffff;
   --mint-100: #dcf6ea;
   --mint-300: #aee9cf;
@@ -27,9 +29,6 @@
   --lime-800: #3f5208;
   --butter-100: #fff6cc;
   --butter-800: #6b4a00;
-  --peach-200: #ffdcc2;
-  --peach-600: #d4620a;
-  --peach-800: #83380a;
   --sky-100: #dcebff;
   --sky-800: #174a85;
   --pink-200: #f8d9f6;
@@ -41,37 +40,45 @@
   /* 2. Surfaces and text */
   --surface-page: var(--white);
   --surface: var(--white);
-  --surface-soft: var(--grey-50);
-  --surface-hover: var(--grey-100);
-  --surface-current: var(--grey-200);
-  --surface-selected: var(--violet-100);
-  --text: var(--ink-900);
-  --text-muted: var(--ink-600);
+  --surface-soft: var(--cream-50);
+  --surface-hover: var(--cream-100);
+  --surface-current: var(--cream-200);
+  --surface-selected: var(--cream-200);
+  /* The one dark card on a page: the nearest trip. */
+  --surface-dark: var(--teal-900);
+  --surface-dark-raised: var(--teal-800);
+  --text: var(--teal-900);
+  --text-muted: var(--teal-600);
+  --text-on-dark: var(--white);
+  --text-on-dark-muted: var(--teal-200);
   --text-on-action: var(--white);
-  --link: var(--violet-700);
-  --border: var(--grey-200);
-  --border-control: var(--ink-400);
-  --border-control-hover: var(--ink-600);
-  --border-suggestion: var(--ink-400);
+  --link: var(--orange-700);
+  --border: var(--cream-300);
+  --border-control: var(--clay-500);
+  --border-control-hover: var(--clay-700);
+  --border-suggestion: var(--clay-500);
 
   /* Actions */
-  --action: var(--violet-600);
-  --action-hover: var(--violet-700);
-  --action-pressed: var(--violet-800);
-  --tonal: var(--violet-200);
-  --tonal-hover: var(--violet-300);
-  --tonal-text: var(--violet-900);
+  --action: var(--orange-600);
+  --action-hover: var(--orange-700);
+  --action-pressed: var(--orange-800);
+  --tonal: var(--cream-200);
+  --tonal-hover: var(--cream-300);
+  --tonal-text: var(--orange-800);
   --danger: var(--red-700);
   --danger-hover: var(--red-800);
-  --focus-ring: var(--violet-700);
+  --focus-ring: var(--teal-900);
   --focus-gap: var(--white);
 
-  /* The second colour of the brand. On white only for large text and graphics; small text uses the peach pair. */
-  --accent: var(--peach-600);
+  /* The accented word of a heading and the dot of the logo. */
+  --accent: var(--orange-600);
+  /* Progress on the dark card. */
+  --progress: var(--orange-400);
+  --progress-track: var(--teal-600);
 
   /* Status and accent pairs: always use a background together with its own text colour. */
-  --brand-bg: var(--violet-100);
-  --brand-text: var(--violet-900);
+  --brand-bg: var(--teal-100);
+  --brand-text: var(--teal-900);
   --success-bg: var(--mint-100);
   --success-text: var(--mint-800);
   --warning-bg: var(--butter-100);
@@ -82,20 +89,20 @@
   --error-text: var(--red-800);
   --lime-bg: var(--lime-200);
   --lime-text: var(--lime-800);
-  --peach-bg: var(--peach-200);
-  --peach-text: var(--peach-800);
+  --peach-bg: var(--cream-200);
+  --peach-text: var(--orange-800);
   --pink-bg: var(--pink-200);
   --pink-text: var(--pink-800);
   --mint-bg: var(--mint-300);
 
   /* Chart colours: each at least 3:1 on white. */
-  --chart-1: #5a4be3;
+  --chart-1: var(--teal-900);
   --chart-2: #0b8f72;
-  --chart-3: var(--peach-600);
+  --chart-3: #d4620a;
   --chart-4: #c23fb3;
 
-  /* The veil over a photo, --ink-900 at 72%. White text stays readable on it over any photo. */
-  --scrim: #1b1733b8;
+  /* The veil over a photo, --teal-900 at 72%. White text stays readable on it over any photo. */
+  --scrim: #12302fb8;
 
   /* Spacing: a 4 px grid */
   --space-1: 0.25rem;
@@ -115,10 +122,11 @@
   --radius-md: 0.75rem;
   --radius-lg: 1.25rem;
   --radius-xl: 1.75rem;
+  --radius-2xl: 2.25rem;
   --radius-full: 62.5rem;
 
-  --shadow-field: 0 8px 24px -8px #1b17331f;
-  --shadow-raised: 0 12px 32px -8px #1b173329, 0 2px 6px #1b17330f;
+  --shadow-field: 0 8px 24px -8px #12302f1f;
+  --shadow-raised: 0 12px 32px -8px #12302f29, 0 2px 6px #12302f0f;
 
   /* Geologica is a sturdy face: its 300 reads like the regular of other fonts. Strong is only for key numbers and the current step. */
   --weight-regular: 300;

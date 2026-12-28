@@ -31,10 +31,12 @@ const TEXT: [string, string][] = [
   ['text-on-action', 'action'], ['text-on-action', 'action-hover'], ['text-on-action', 'action-pressed'],
   ['text-on-action', 'danger'], ['text-on-action', 'danger-hover'],
   ['tonal-text', 'brand-bg'], ['tonal-text', 'tonal'], ['tonal-text', 'tonal-hover'],
-  ['danger', 'surface'],
+  ['danger', 'surface'], ['link', 'surface-current'], ['text-muted', 'surface-soft'],
+  ['text-on-dark', 'surface-dark'], ['text-on-dark-muted', 'surface-dark'], ['text-on-dark', 'surface-dark-raised'],
   ...['brand', 'success', 'warning', 'info', 'error', 'lime', 'peach', 'pink'].map((x): [string, string] => [`${x}-text`, `${x}-bg`]),
 ]
 const GRAPHICS: [string, string][] = [
+  ['accent', 'surface-current'], ['progress', 'surface-dark'], ['border-control', 'surface-current'],
   ['border-control', 'surface'], ['border-control', 'surface-page'],
   ['accent', 'surface'], ['accent', 'surface-page'],
   ['border-suggestion', 'surface'],

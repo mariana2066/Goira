@@ -1,6 +1,6 @@
 import { ArrowRight, Search } from 'lucide-react'
 import { useId, useState, type ChangeEvent, type FormEvent } from 'react'
-import { GuideCards, TripRows } from '../components/Cards'
+import { GuideCards, NextTrip, TripRows, nextTrip } from '../components/Cards'
 import { Layout } from '../components/Layout'
 import { Alert, Button, IconButton, LinkButton, TextField, Title, focusFirstError } from '../components/ui'
 import { GUIDES } from '../lib/guides'
@@ -22,6 +22,9 @@ export function Home() {
   const id = useId()
   // While the account loads, a returning person must not be greeted as a new one.
   const first = state.trips.length === 0 && !(loading && state.user)
+
+  const next = nextTrip(state.trips)
+  const others = state.trips.filter((x) => x !== next).slice(0, TRIPS - 1)
 
   /** Only the three fields that a first plan needs. The rest can be added in the trip's details. */
   const field = (name: 'destination' | 'start' | 'end') => {
@@ -75,7 +78,10 @@ export function Home() {
             <h2 id={`${id}-trips`}>{t('start.continue')}</h2>
             <LinkButton variant="ghost" href={href('trips')}>{t('start.allTrips')}<ArrowRight size={20} strokeWidth={1.5} aria-hidden /></LinkButton>
           </div>
-          <TripRows trips={state.trips.slice(0, TRIPS)} />
+          <div className="next-grid">
+            <NextTrip trip={next} />
+            {others.length > 0 && <TripRows trips={others} />}
+          </div>
         </section>
       )}
 

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { tripHref } from '../flow'
 import type { Guide } from '../lib/guides'
 import { guideTags } from '../lib/guides'
-import { formatRange } from '../lib/dates'
+import { formatRange, todayIso } from '../lib/dates'
 import { destinationName } from '../lib/destinations'
 import { href } from '../router'
 import { useStore } from '../store'
@@ -60,6 +60,32 @@ export function TripRows({ trips }: { trips: Trip[] }) {
         </li>
       ))}
     </ul>
+  )
+}
+
+const daysUntil = (iso: string) => Math.round((Date.parse(iso) - Date.parse(todayIso())) / 86_400_000)
+
+/** The soonest trip with dates, or the newest one when none has them. */
+export const nextTrip = (trips: Trip[]) =>
+  trips.filter((x) => x.start && daysUntil(x.start) >= 0).sort((a, b) => a.start.localeCompare(b.start))[0] ?? trips[0]
+
+/** One trip as a dark card, with how much of its plan is decided and done. */
+export function NextTrip({ trip }: { trip: Trip }) {
+  const { t, lang } = useStore()
+  const marks = [...trip.draft.days.flatMap((day) => day.items.map((x) => x.decided)), ...trip.draft.tasks.map((x) => x.done)]
+  const ready = marks.length ? Math.round((marks.filter(Boolean).length / marks.length) * 100) : 0
+  const left = trip.start ? daysUntil(trip.start) : -1
+  return (
+    <a className="next-trip" href={tripHref(trip)}>
+      <Photo destination={trip.destination} />
+      <span className="next-body">
+        {left >= 0 && <span className="next-when">{new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(left, 'day')}</span>}
+        <strong>{destinationName(trip.destination, lang)}</strong>
+        <span className="next-dates">{formatRange(trip.start, trip.end, lang) || t('summary.noDates')}</span>
+        <span className="next-ready">{t('start.ready', { n: ready })}</span>
+        <span className="next-bar" aria-hidden><span style={{ width: `${ready}%` }} /></span>
+      </span>
+    </a>
   )
 }
 
