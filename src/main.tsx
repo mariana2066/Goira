@@ -1,5 +1,5 @@
-import '@fontsource-variable/onest/wght.css'
-import '@fontsource-variable/playfair-display/wght.css'
+import '@fontsource-variable/geologica/wght.css'
+import '@fontsource-variable/source-serif-4/wght.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
