@@ -1,4 +1,6 @@
+import barcelonaSmall from '../assets/video/barcelona-small.mp4'
 import barcelonaVideo from '../assets/video/barcelona.mp4'
+import parisSmall from '../assets/video/paris-small.mp4'
 import parisVideo from '../assets/video/paris.mp4'
 import { findDestination } from './destinations'
 
@@ -58,12 +60,12 @@ export const BANNER_PHOTOS: (Photo & { /** The same as focus, from the top. */ t
 ).map(([id, title, author, page, focus, top]) => ({ id, title, author, page, focus, top, src: BANNER_FILES[`../assets/photos/banner/${id}.webp`] }))
 
 /** What the home page shows in turn. The first two places are silent looped videos; a picture stands in while one loads and where motion is unwanted. */
-export const BANNER_SLIDES: { id: string; src: string; focus: number; top: number | string; video?: string }[] = [
+export const BANNER_SLIDES: { id: string; src: string; focus: number; top: number | string; video?: { src: string; /** A lighter file for phones. */ small: string } }[] = [
   // The seafront in Barceloneta, given by the product's owner. Its sky is made a deeper blue, so that white text can be read on it.
-  { id: 'barcelona', src: BANNER_FILES['../assets/photos/banner/barcelona.webp'], video: barcelonaVideo, focus: 30, top: 100 },
+  { id: 'barcelona', src: BANNER_FILES['../assets/photos/banner/barcelona.webp'], video: { src: barcelonaVideo, small: barcelonaSmall }, focus: 30, top: 100 },
   // The Louvre, given by the product's owner. The clouds behind the text are toned to a soft blue for the same reason; the rest is as filmed.
   // The picture is lifted just to the palace roof, so that as much as possible of the fountain and the people shows below. The 50 is the video's height in % of its width.
-  { id: 'paris', src: BANNER_FILES['../assets/photos/banner/paris.webp'], video: parisVideo, focus: 50, top: 'min(0px, max(-6.5cqw, 100cqh - 50cqw))' },
+  { id: 'paris', src: BANNER_FILES['../assets/photos/banner/paris.webp'], video: { src: parisVideo, small: parisSmall }, focus: 50, top: 'min(0px, max(-6.5cqw, 100cqh - 50cqw))' },
   ...BANNER_PHOTOS,
 ]
 

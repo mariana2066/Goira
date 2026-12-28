@@ -67,7 +67,10 @@ function Banner() {
             return (
               <li key={slide.id} inert={i !== at}>
                 {slide.video ? (
-                  <video ref={(node) => { videos.current[i] = node }} className="photo" src={slide.video} poster={slide.src} muted loop playsInline preload={stopped || i !== at ? 'none' : 'auto'} aria-hidden tabIndex={-1} style={look} />
+                  <video ref={(node) => { videos.current[i] = node }} className="photo" poster={slide.src} muted loop playsInline preload={stopped || i !== at ? 'none' : 'auto'} aria-hidden tabIndex={-1} style={look}>
+                    <source media="(max-width: 48rem)" src={slide.video.small} />
+                    <source src={slide.video.src} />
+                  </video>
                 ) : (
                   <img className="photo" src={slide.src} alt="" decoding="async" style={look} />
                 )}
