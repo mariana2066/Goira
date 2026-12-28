@@ -25,7 +25,7 @@ const PERSONAL: Section[] = [
 /** A page inside a section keeps that section selected. */
 const PARENT: Partial<Record<Page, Page>> = { guide: 'inspiration', trip: 'trips' }
 /** What the line at the top calls a page that has no section of its own. */
-const NAMES: Partial<Record<Page, Key>> = { start: 'start.space', guide: 'nav.inspiration', trip: 'nav.trips', join: 'nav.trips', signin: 'signin.title', signup: 'signin.title', style: 'nav.profile' }
+const NAMES: Partial<Record<Page, Key>> = { guide: 'nav.inspiration', trip: 'nav.trips', join: 'nav.trips', signin: 'signin.title', signup: 'signin.title', style: 'nav.profile' }
 
 const LANGS: { value: Lang; short: string; name: string }[] = [
   { value: 'en', short: 'EN', name: 'English' },
@@ -141,11 +141,13 @@ function Header({ shell }: { shell: boolean }) {
               <MainMenu page={page} />
             </div>
             <div className="topbar">
-              <div className="crumbs">
-                <a href={href('start')} aria-label={t('nav.home')}><House size={20} strokeWidth={1.5} aria-hidden /></a>
-                <ChevronRight size={16} strokeWidth={1.5} aria-hidden />
-                <span>{t(name)}</span>
-              </div>
+              {page !== 'start' && (
+                <div className="crumbs">
+                  <a href={href('start')} aria-label={t('nav.home')}><House size={20} strokeWidth={1.5} aria-hidden /></a>
+                  <ChevronRight size={16} strokeWidth={1.5} aria-hidden />
+                  <span>{t(name)}</span>
+                </div>
+              )}
               <HeaderActions page={page} />
             </div>
           </>
