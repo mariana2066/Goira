@@ -1,5 +1,5 @@
-import { ArrowRight, ArrowUpRight, Compass, MapPin, Pause, Play, Sparkles, Sun } from 'lucide-react'
-import { useId, useRef, useState, type CSSProperties } from 'react'
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Compass, MapPin, Pause, Play, Sparkles, Sun } from 'lucide-react'
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { GuideCards, NewTripCard, TripCard, nextTrip } from '../components/Cards'
 import { Layout } from '../components/Layout'
 import { TripIdeas } from '../components/TripIdeas'
@@ -16,44 +16,87 @@ const SHOWN = pick('amalfi', 'carpathians', 'paris')
 /** Whether the person asked their device for less motion or for less data. */
 const wantsStill = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !!(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
 
-/** The wide picture under the form: one of three places, each with a way to its guide. */
+/** The wide pictures under the form: three places to leaf through, each with a way to its guide. The text stays, the places move. */
 function Banner() {
   const { t, lang } = useStore()
   const [at, setAt] = useState(0)
-  const slide = BANNER_SLIDES[at]
-  const [place] = pick(slide.id)
+  const track = useRef<HTMLUListElement>(null)
+  /** The place that a button is scrolling to. Until it is there, the places on the way don't count. */
+  const goal = useRef<number | null>(null)
   const video = useRef<HTMLVideoElement>(null)
-  const [still] = useState(wantsStill)
-  const [playing, setPlaying] = useState(false)
-  const look = { '--focus': `${slide.focus}%`, '--top': `${slide.top}%` } as CSSProperties
+  const [stopped, setStopped] = useState(wantsStill)
+  const all = BANNER_SLIDES.length
   const two = (n: number) => String(n).padStart(2, '0')
+  const name = (id: string) => pick(id).map((place) => `${place[lang]}, ${place.country?.[lang]}`)[0]
+
+  // The video plays only while its place is in view and nobody has stopped it.
+  const moving = !stopped && !!BANNER_SLIDES[at].video
+  useEffect(() => {
+    // A browser may refuse to start it by itself, for example to save power: then the button offers to play.
+    if (moving) video.current?.play().catch((error: Error) => error.name === 'NotAllowedError' && setStopped(true))
+    else video.current?.pause()
+  }, [moving])
+
+  const go = (step: number) => {
+    const next = (at + step + all) % all
+    const list = track.current
+    goal.current = next
+    setAt(next)
+    list?.scrollTo({ left: next * list.clientWidth, behavior: wantsStill() ? 'auto' : 'smooth' })
+  }
+  const scrolled = () => {
+    const list = track.current
+    if (!list?.clientWidth) return
+    const seen = Math.round(list.scrollLeft / list.clientWidth)
+    if (goal.current === null) setAt(seen)
+    else if (Math.abs(list.scrollLeft - goal.current * list.clientWidth) < 2) goal.current = null
+  }
+  const byHand = () => { goal.current = null }
+
   return (
     <section className="banner" aria-labelledby="banner-title">
-      {slide.video ? (
-        <video ref={video} className="photo" src={slide.video} poster={slide.src} muted loop playsInline autoPlay={!still} preload={still ? 'none' : 'auto'} aria-hidden tabIndex={-1} style={look} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
-      ) : (
-        <img className="photo" src={slide.src} alt="" decoding="async" style={look} />
-      )}
+      <div className="banner-view" onKeyDown={(event) => {
+        const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
+        if (!step) return
+        event.preventDefault()
+        go(step)
+      }}>
+        <ul className="banner-track" ref={track} onScroll={scrolled} onTouchStart={byHand} onWheel={byHand}>
+          {BANNER_SLIDES.map((slide, i) => {
+            const look = { '--focus': `${slide.focus}%`, '--top': `${slide.top}%` } as CSSProperties
+            return (
+              <li key={slide.id} inert={i !== at}>
+                {slide.video ? (
+                  <video ref={video} className="photo" src={slide.video} poster={slide.src} muted loop playsInline preload={stopped ? 'none' : 'auto'} aria-hidden tabIndex={-1} style={look} />
+                ) : (
+                  <img className="photo" src={slide.src} alt="" decoding="async" style={look} />
+                )}
+                <a className="banner-place" href={href('guide', slide.id)}>
+                  <MapPin size={20} strokeWidth={1.5} aria-hidden />
+                  {name(slide.id)}
+                  <ArrowUpRight size={20} strokeWidth={1.5} aria-hidden />
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+        <div className="banner-controls" role="group" aria-label={t('start.places')}>
+          <button type="button" aria-label={t('start.prevPlace')} onClick={() => go(-1)}><ChevronLeft size={20} strokeWidth={1.5} aria-hidden /></button>
+          <span className="banner-count" aria-hidden>{two(at + 1)} <span>/ {two(all)}</span></span>
+          <button type="button" aria-label={t('start.nextPlace')} onClick={() => go(1)}><ChevronRight size={20} strokeWidth={1.5} aria-hidden /></button>
+          {BANNER_SLIDES[at].video && (
+            <button type="button" className="banner-play" aria-label={t(stopped ? 'start.play' : 'start.pause')} onClick={() => setStopped(!stopped)}>
+              {stopped ? <Play size={16} strokeWidth={1.75} aria-hidden /> : <Pause size={16} strokeWidth={1.75} aria-hidden />}
+            </button>
+          )}
+          <span className="sr-only" aria-live="polite">{t('start.placeNow', { n: at + 1, all, place: name(BANNER_SLIDES[at].id) ?? '' })}</span>
+        </div>
+      </div>
       <div className="banner-text">
         <p className="eyebrow"><Compass size={16} strokeWidth={1.75} aria-hidden />{t('start.curiosity')}</p>
         <h2 id="banner-title">{t('start.story1')} <em>{t('start.story2')}</em></h2>
         <p>{t('start.storyLead')}</p>
-        <div className="banner-controls">
-          <button type="button" className="banner-count" aria-label={t('start.nextPlace', { n: at + 1, all: BANNER_SLIDES.length })} onClick={() => setAt((at + 1) % BANNER_SLIDES.length)}>
-            {two(at + 1)} <span>/ {two(BANNER_SLIDES.length)}</span>
-          </button>
-          {slide.video && (
-            <button type="button" className="banner-play" aria-label={t(playing ? 'start.pause' : 'start.play')} onClick={() => (playing ? video.current?.pause() : void video.current?.play().catch(() => {}))}>
-              {playing ? <Pause size={16} strokeWidth={1.75} aria-hidden /> : <Play size={16} strokeWidth={1.75} aria-hidden />}
-            </button>
-          )}
-        </div>
       </div>
-      <a className="banner-place" href={href('guide', place.id)}>
-        <MapPin size={20} strokeWidth={1.5} aria-hidden />
-        {place[lang]}, {place.country?.[lang]}
-        <ArrowUpRight size={20} strokeWidth={1.5} aria-hidden />
-      </a>
     </section>
   )
 }

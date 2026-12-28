@@ -139,20 +139,25 @@ html:has(.action-bar) { scroll-padding-bottom: 8rem; }
 .photo-credits a { color: var(--link); }
 .photo-credits ul { columns: 20rem; gap: var(--space-6); margin-top: var(--space-3); }
 .photo-credits li { padding: var(--space-1) 0; break-inside: avoid; }
-/* A wide photo. The dark ground on the left carries the text, and the photo comes out of it. */
-.banner { position: relative; display: flex; align-items: center; min-height: clamp(19rem, 24vw, 23.5rem); border-radius: var(--radius-xl); overflow: hidden; background: var(--surface-dark); color: var(--text-on-dark); }
-/* No veil on the photo: the photos in BANNER_PHOTOS are dark enough on the left for white text. */
+/* Wide pictures to leaf through. The text stands at the top, on the sky, so that the lower part of a picture stays free. */
+.banner { position: relative; color: var(--text-on-dark); }
+.banner-view { position: relative; }
+.banner-track { display: flex; margin: 0; padding: 0; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: var(--radius-xl); background: var(--surface-dark); }
+.banner-track::-webkit-scrollbar { display: none; }
+.banner-track li { position: relative; flex: 0 0 100%; min-width: 0; min-height: 28rem; aspect-ratio: 2.75; scroll-snap-align: start; scroll-snap-stop: always; }
+/* No veil on the photo: the places in BANNER_SLIDES are dark enough at the top left for white text. */
 .banner .photo { position: absolute; inset: 0; object-position: var(--focus) var(--top); }
-.banner-text { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); max-width: 68%; padding: var(--space-10); text-shadow: 0 0 var(--space-3) var(--scrim); }
-.banner-controls { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-4) 0 calc(-1 * var(--space-4)); }
-.banner-play { display: grid; place-items: center; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-on-dark); cursor: pointer; }
+.banner-text { position: absolute; inset: 0 auto auto 0; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); max-width: 68%; padding: var(--space-10); text-shadow: 0 0 var(--space-3) var(--scrim); pointer-events: none; }
 .banner .eyebrow { color: var(--text-on-dark); }
 .banner h2 { font-size: clamp(2.25rem, 1.25rem + 2.2vw, 3.125rem); line-height: 1.12; }
 .banner h2 em { display: block; }
-.banner-count { min-width: var(--target); min-height: var(--target); padding: 0; border: 0; background: none; color: var(--text-on-dark); font-size: 0.875rem; letter-spacing: 0.14em; text-align: left; cursor: pointer; }
+.banner-controls, .banner-place { position: absolute; bottom: var(--space-8); z-index: 2; display: flex; align-items: center; min-height: 3rem; border: 1px solid var(--text-on-dark-muted); border-radius: var(--radius-sm); background: var(--scrim); backdrop-filter: blur(8px); color: var(--text-on-dark); font-size: 0.875rem; }
+.banner-controls { left: var(--space-10); }
+.banner-controls button { display: grid; place-items: center; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: inherit; cursor: pointer; }
+.banner-controls button:hover { background: var(--surface-dark); }
+.banner-count { padding: 0 var(--space-1); letter-spacing: 0.14em; white-space: nowrap; }
 .banner-count span { color: var(--text-on-dark-muted); }
-.banner-count:hover { text-decoration: underline; text-underline-offset: 0.3em; }
-.banner-place { position: absolute; right: var(--space-8); bottom: var(--space-8); z-index: 2; display: flex; align-items: center; gap: var(--space-3); min-height: 3rem; padding: var(--space-2) var(--space-4); border: 1px solid var(--text-on-dark-muted); border-radius: var(--radius-sm); background: var(--scrim); backdrop-filter: blur(8px); color: var(--text-on-dark); font-size: 0.875rem; text-decoration: none; }
+.banner-place { right: var(--space-8); gap: var(--space-3); padding: var(--space-2) var(--space-4); text-decoration: none; }
 .banner-place:hover { background: var(--surface-dark); }
 .banner :focus-visible { box-shadow: 0 0 0 2px var(--surface-dark), 0 0 0 4px var(--focus-gap); }
 
@@ -554,10 +559,13 @@ html:has(.ask) { scroll-padding-bottom: 7rem; }
 }
 /* Narrower than this, the crop reaches the bright parts of the photos: the text moves under the photo. */
 @media (max-width: 78rem) {
-  .banner { flex-direction: column; align-items: stretch; border-radius: 0; background: none; color: var(--text); overflow: visible; }
-  .banner .photo { position: relative; height: clamp(14rem, 28vw, 19rem); border-radius: var(--radius-xl); }
-  .banner :is(.eyebrow, .banner-count, .banner-count span, .banner-play) { color: var(--text-muted); }
-  .banner-text { max-width: none; padding: var(--space-6) 0 0; text-shadow: none; }
+  .banner { color: var(--text); }
+  .banner-track li { min-height: 0; height: clamp(14rem, 28vw, 19rem); aspect-ratio: auto; }
+  .banner .eyebrow { color: var(--text-muted); }
+  .banner-text { position: static; max-width: none; padding: var(--space-6) 0 0; text-shadow: none; }
+  .banner-controls { position: static; width: fit-content; margin-top: var(--space-4); border-color: var(--border); background: var(--surface); backdrop-filter: none; color: var(--text); }
+  .banner-controls button:hover { background: var(--surface-hover); }
+  .banner-count span { color: var(--text-muted); }
   .banner-place { right: auto; bottom: auto; top: var(--space-4); left: var(--space-4); }
 }
 @media (max-width: 60rem) {
