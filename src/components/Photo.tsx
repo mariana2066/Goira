@@ -1,7 +1,7 @@
 import { MapPin } from 'lucide-react'
 import type { CSSProperties } from 'react'
 import { DESTINATIONS } from '../lib/destinations'
-import { BANNER_PHOTOS, photoOf, PHOTO_LICENCE, PHOTOS } from '../lib/photos'
+import { photoOf, PHOTO_LICENCE, PHOTOS } from '../lib/photos'
 import { useStore } from '../store'
 
 /** Decorative: the name of the place is always next to it. A place without a photo gets a plain tile. */
@@ -35,7 +35,7 @@ export function PhotoCredits() {
         {t('photos.licence')} <a href={PHOTO_LICENCE.href} target="_blank" rel="noreferrer">{PHOTO_LICENCE.name}</a>. {t('photos.changes')}
       </p>
       <ul>
-        {[...PHOTOS, ...BANNER_PHOTOS].map(({ id, title, author, page }) => (
+        {PHOTOS.map(({ id, title, author, page }) => (
           <li key={page + id}>
             {DESTINATIONS.find((d) => d.id === id)?.[lang]}: <a href={page} target="_blank" rel="noreferrer">{title}</a>, {author}
           </li>

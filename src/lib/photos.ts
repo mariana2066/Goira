@@ -1,5 +1,7 @@
 import barcelonaSmall from '../assets/video/barcelona-small.mp4'
 import barcelonaVideo from '../assets/video/barcelona.mp4'
+import lvivSmall from '../assets/video/lviv-small.mp4'
+import lvivVideo from '../assets/video/lviv.mp4'
 import parisSmall from '../assets/video/paris-small.mp4'
 import parisVideo from '../assets/video/paris.mp4'
 import { findDestination } from './destinations'
@@ -50,23 +52,17 @@ export const PHOTOS: Photo[] = (
 const BANNER_FILES = import.meta.glob<string>('../assets/photos/banner/*.webp', { eager: true, import: 'default' })
 
 /**
- * The wide photos on the home page. White text lies straight on them, without a veil,
- * so a photo fits here only if its top left part is calm and dark. No test checks that: look at the page and measure the contrast.
+ * What the home page shows in turn: silent looped videos, all given by the product's owner. A picture stands in while one loads and where motion is unwanted.
+ * White text lies straight on them, without a veil, so the top left part has to be calm and dark. No test checks that: look at the page and measure the contrast.
  */
-export const BANNER_PHOTOS: (Photo & { /** The same as focus, from the top. */ top: number })[] = (
-  [
-    ['carpathians', 'Yaremche', 'Denys Zadorozhnyi', 'https://www.flickr.com/photos/zadorozhnyi/3507749577', 30, 48],
-  ] as const
-).map(([id, title, author, page, focus, top]) => ({ id, title, author, page, focus, top, src: BANNER_FILES[`../assets/photos/banner/${id}.webp`] }))
-
-/** What the home page shows in turn. The first two places are silent looped videos; a picture stands in while one loads and where motion is unwanted. */
-export const BANNER_SLIDES: { id: string; src: string; focus: number; top: number | string; video?: { src: string; /** A lighter file for phones. */ small: string } }[] = [
-  // The seafront in Barceloneta, given by the product's owner. Its sky is made a deeper blue, so that white text can be read on it.
+export const BANNER_SLIDES: { id: string; src: string; focus: number; top: number | string; video: { src: string; /** A lighter file for phones. */ small: string } }[] = [
+  // The seafront in Barceloneta. Its sky is made a deeper blue, so that white text can be read on it.
   { id: 'barcelona', src: BANNER_FILES['../assets/photos/banner/barcelona.webp'], video: { src: barcelonaVideo, small: barcelonaSmall }, focus: 30, top: 100 },
-  // The Louvre, given by the product's owner. The clouds behind the text are toned to a soft blue for the same reason; the rest is as filmed.
+  // The Louvre. The clouds behind the text are toned to a soft blue for the same reason; the rest is as filmed.
   // The picture is lifted just to the palace roof, so that as much as possible of the fountain and the people shows below. The 50 is the video's height in % of its width.
   { id: 'paris', src: BANNER_FILES['../assets/photos/banner/paris.webp'], video: { src: parisVideo, small: parisSmall }, focus: 50, top: 'min(0px, max(-6.5cqw, 100cqh - 50cqw))' },
-  ...BANNER_PHOTOS,
+  // The opera house, at half speed, there and back again. Only its sky is made a deeper blue. The top stays in view: the statue and the roof stand there.
+  { id: 'lviv', src: BANNER_FILES['../assets/photos/banner/lviv.webp'], video: { src: lvivVideo, small: lvivSmall }, focus: 30, top: 0 },
 ]
 
 /** Only a destination that we know has a photo: a photo of another place would mislead. */
