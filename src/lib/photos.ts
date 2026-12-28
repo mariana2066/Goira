@@ -51,7 +51,8 @@ const BANNER_FILES = import.meta.glob<string>('../assets/photos/banner/*.webp', 
  */
 export const BANNER_PHOTOS: (Photo & { /** The same as focus, from the top. */ top: number })[] = (
   [
-    ['amalfi', 'Italy - Amalfi Coast - Wildflowers Hz', 'Gene', 'https://www.flickr.com/photos/geneandshari/1350974633', 0, 70],
+    // Atrani, on the Amalfi Coast. The town is made lighter and warmer; the sky keeps its evening light.
+    ['amalfi', 'Atrani\'s Landscape', 'Alessandro', 'https://www.flickr.com/photos/alessandrobl73/14094808433', 50, 22],
     ['paris', 'Sacre Coeur', 'Gabriel Flores Romero', 'https://www.flickr.com/photos/gabofr/41537839', 60, 10],
     ['carpathians', 'Yaremche', 'Denys Zadorozhnyi', 'https://www.flickr.com/photos/zadorozhnyi/3507749577', 30, 30],
   ] as const
