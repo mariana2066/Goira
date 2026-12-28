@@ -1,78 +1,72 @@
-import { ArrowRight, Search, Sparkles } from 'lucide-react'
-import { useId, useState, type FormEvent } from 'react'
+import { ArrowRight, Search } from 'lucide-react'
+import { useId, useState, type ChangeEvent, type FormEvent } from 'react'
 import { GuideCards, TripRows } from '../components/Cards'
 import { Layout } from '../components/Layout'
-import { PhotoFan } from '../components/Photo'
-import { Button, IconButton, LinkButton, Title } from '../components/ui'
+import { Alert, Button, IconButton, LinkButton, TextField, Title, focusFirstError } from '../components/ui'
 import { GUIDES } from '../lib/guides'
-import { parseTrip } from '../lib/parseTrip'
-import { readParams } from '../lib/tripValues'
+import { EMPTY, toParams, validate, type Errors } from '../lib/tripValues'
 import { go, href } from '../router'
 import { newTrip } from '../services/draft'
 import { useStore } from '../store'
 
 const TRIPS = 3
 const GUIDES_SHOWN = 4
-const EXAMPLES = ['trip.example1', 'trip.example2', 'trip.example3'] as const
 
 /** The start of the app, for guests and for people with an account. */
 export function Home() {
-  const { state, t, lang, update, loading } = useStore()
-  const [text, setText] = useState('')
+  const { state, t, update, loading } = useStore()
+  const [values, setValues] = useState(EMPTY)
+  const [errors, setErrors] = useState<Errors>({})
+  const [status, setStatus] = useState<'idle' | 'busy' | 'failed'>('idle')
   const [words, setWords] = useState('')
-  const [busy, setBusy] = useState(false)
   const id = useId()
   // While the account loads, a returning person must not be greeted as a new one.
   const first = state.trips.length === 0 && !(loading && state.user)
 
-  async function plan(event: FormEvent) {
+  /** Only the three fields that a first plan needs. The rest can be added in the trip's details. */
+  const field = (name: 'destination' | 'start' | 'end') => {
+    const error = errors[name]
+    return {
+      value: values[name],
+      error: error && t(error),
+      onChange: (event: ChangeEvent<HTMLInputElement>) => {
+        const { value } = event.target
+        setValues((all) => ({ ...all, [name]: value }))
+        setErrors(({ [name]: _, ...rest }) => rest)
+      },
+    }
+  }
+
+  async function plan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (busy) return
-    // Without a destination, or with dates that don't work, the form asks for what is missing.
-    const params = readParams(parseTrip(text, lang))
-    if (!params) return go('new', text.trim())
-    setBusy(true)
+    if (status === 'busy') return
+    const found = validate(values)
+    setErrors(found)
+    if (Object.keys(found).length) return focusFirstError(event.currentTarget)
+    setStatus('busy')
     try {
-      const trip = await newTrip(params)
+      const trip = await newTrip(toParams(values))
       update((s) => ({ ...s, trips: [trip, ...s.trips] }))
       go('draft', trip.id)
     } catch {
-      go('new', text.trim())
+      setStatus('failed')
     }
   }
 
   return (
     <Layout wide>
-      <form className="home-hero" onSubmit={plan}>
-        {first && <PhotoFan />}
-        {state.user?.name && <p className="hint">{t(first ? 'start.welcome' : 'start.hello', { name: state.user.name })}</p>}
-        <Title>{t(first ? 'start.firstTitle' : 'start.title')} <em>{t(first ? 'start.firstAccent' : 'start.titleAccent')}</em></Title>
-        <p className="hint" id={`${id}-lead`}>{t(first ? 'start.firstLead' : 'start.lead')} {!state.user && t('start.guest')}</p>
-        <div className="composer">
-          <Sparkles size={20} strokeWidth={1.5} aria-hidden />
-          <textarea
-            className="input"
-            rows={1}
-            maxLength={1000}
-            aria-label={t('trip.prompt')}
-            aria-describedby={`${id}-lead`}
-            placeholder={t('start.placeholder')}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={(event) => {
-              // Enter sends, Shift+Enter starts a new line. Enter that ends an IME word does neither.
-              if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return
-              event.preventDefault()
-              event.currentTarget.form?.requestSubmit()
-            }}
-          />
-          <Button type="submit" variant="primary" aria-disabled={busy}>{t(busy ? 'trip.busy' : 'start.submit')}</Button>
+      <form className="home-hero" noValidate onSubmit={plan}>
+        <Title>{t('start.title')} <em>{t(first ? 'start.titleFirst' : 'start.titleNew')}</em></Title>
+        <div className="plan-box">
+          <TextField label={t('trip.destination')} placeholder={t('start.placeholder')} maxLength={80} required autoComplete="off" {...field('destination')} />
         </div>
-        <ul className="examples-row" aria-label={t('trip.examples')}>
-          {EXAMPLES.map((key) => (
-            <li key={key}><button type="button" className="example" onClick={() => setText(t(key))}>{t(key)}</button></li>
-          ))}
-        </ul>
+        <div className="plan-box plan-dates">
+          <TextField label={t('trip.start')} note={t('trip.optional')} type="date" {...field('start')} />
+          <TextField label={t('trip.end')} note={t('trip.optional')} type="date" min={values.start || undefined} {...field('end')} />
+        </div>
+        <div role="alert">{status === 'failed' && <Alert tone="error">{t('trip.fail')}</Alert>}</div>
+        <Button type="submit" variant="primary" size="l" aria-disabled={status === 'busy'}>{t(status === 'busy' ? 'trip.busy' : 'trip.submit')}</Button>
+        <LinkButton variant="ghost" href={href('new', values.destination.trim())}>{t('start.ownWords')}</LinkButton>
       </form>
 
       {state.trips.length > 0 && (

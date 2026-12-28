@@ -43,9 +43,3 @@ export const toParams = (values: Values): TripParams => ({
   people: values.people ? Number(values.people) : null,
   budget: values.budget ? Number(values.budget.replace(/\s/g, '').replace(',', '.')) : null,
 })
-
-/** What was read from a free text, or null when it isn't enough for a plan. */
-export function readParams(parsed: Partial<TripParams>): TripParams | null {
-  const values = toValues(parsed)
-  return Object.keys(validate(values)).length ? null : toParams(values)
-}
