@@ -1,7 +1,3 @@
-import '@fontsource/dm-serif-display/latin-400.css'
-import '@fontsource/dm-serif-display/latin-400-italic.css'
-import '@fontsource/dm-serif-display/latin-ext-400.css'
-import '@fontsource-variable/dm-sans/opsz.css'
 import '@fontsource-variable/onest/wght.css'
 import '@fontsource-variable/playfair-display/wght.css'
 import { StrictMode } from 'react'

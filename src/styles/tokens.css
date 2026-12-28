@@ -127,13 +127,10 @@
   --shadow-field: 0 8px 24px -8px #202d2514;
   --shadow-raised: 0 12px 32px -8px #202d2526, 0 2px 6px #202d250d;
 
-  /*
-   * DM Serif Display and DM Sans have no Cyrillic. Ukrainian letters come from Playfair Display and Onest.
-   * DM Serif Display has one weight, 400; Playfair Display looks as dark at 700. font-synthesis: none in app.css keeps them apart.
-   */
+  /* The same two typefaces for both languages. */
   --weight-regular: 400;
   --weight-strong: 500;
   --weight-heading: 700;
-  --font-serif: 'DM Serif Display', 'Playfair Display Variable', Georgia, serif;
-  --font-sans: 'DM Sans Variable', 'Onest Variable', system-ui, sans-serif;
+  --font-serif: 'Playfair Display Variable', Georgia, serif;
+  --font-sans: 'Onest Variable', system-ui, sans-serif;
 }
