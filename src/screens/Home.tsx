@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Compass, MapPin, Pause, Play, Sparkles, Sun } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Compass, MapPin, Pause, Play, Sparkles } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
 import { GuideCards, NewTripCard, TripCard, nextTrip } from '../components/Cards'
 import { Layout } from '../components/Layout'
@@ -116,10 +116,6 @@ export function Home() {
           <Title>{t('start.title')} <em>{t(first ? 'start.first' : 'start.next')}</em></Title>
           <p className="lead">{t('start.lead')}</p>
         </div>
-        <p className="aside">
-          <Sun size={24} strokeWidth={1.5} aria-hidden />
-          <span>{t('start.waiting1')} <span>{t('start.waiting2')}</span></span>
-        </p>
       </div>
 
       <section className="escape" aria-labelledby={`${id}-escape`}>
