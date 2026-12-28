@@ -35,7 +35,7 @@ export function DraftPlan({ trip }: { trip: Trip }) {
       <Plan trip={trip} />
       <div className="action-bar">
         {!state.user && <p className="hint">{t('draft.saveHint')}</p>}
-        <Button variant="secondary" size="l" icon={UserPlus} onClick={save}>{t('draft.invite')}</Button>
+        <Button variant="outline" size="l" icon={UserPlus} onClick={save}>{t('draft.invite')}</Button>
         <Button variant="primary" size="l" onClick={save}>{t('draft.save')}</Button>
       </div>
     </Layout>

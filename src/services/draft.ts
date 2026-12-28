@@ -1,4 +1,4 @@
-import type { Draft, Interest, PlanItem, Task, Text, TripParams } from '../types'
+import type { Draft, Interest, PlanItem, Task, Text, Trip, TripParams } from '../types'
 import { tripLength } from '../lib/dates'
 import { findDestination, type Place } from '../lib/destinations'
 
@@ -60,3 +60,8 @@ export async function createDraft(params: TripParams): Promise<Draft> {
     tasks: [task('taskTickets'), task('taskStay'), task('taskInsurance'), task('taskDocuments')],
   }
 }
+
+/** A new trip with its first draft. It stays in this browser until the person signs in to save it. */
+export const newTrip = async (params: TripParams): Promise<Trip> => ({
+  ...params, id: newId(), saved: false, draft: await createDraft(params), members: [], bookings: [],
+})

@@ -24,7 +24,7 @@ export function TripSpace({ trip }: { trip: Trip }) {
         destination={trip.destination}
         above={formatRange(trip.start, trip.end, lang) || t('summary.noDates')}
         title={t('summary.title', { place: destinationName(trip.destination, lang) })}
-        action={isOwner && <LinkButton variant="primary" icon={UserPlus} href={href('friends', trip.id)}>{t('space.invite')}</LinkButton>}
+        action={isOwner && <LinkButton icon={UserPlus} href={href('friends', trip.id)}>{t('space.invite')}</LinkButton>}
       />
       <TripStats trip={trip} />
       <div className="summary">
@@ -38,7 +38,7 @@ export function TripSpace({ trip }: { trip: Trip }) {
             <>
               <h3>{t('space.common')}</h3>
               {match.interests.length ? (
-                <ul className="badges">{match.interests.map((x) => <li key={x}><Badge tone="brand">{t(`style.interest.${x}`)}</Badge></li>)}</ul>
+                <ul className="badges">{match.interests.map((x) => <li key={x}><Badge tone="accent">{t(`style.interest.${x}`)}</Badge></li>)}</ul>
               ) : (
                 <p>{t('space.commonNone')}</p>
               )}

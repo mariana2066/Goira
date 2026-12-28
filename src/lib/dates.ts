@@ -40,3 +40,5 @@ export function formatRange(start: string, end: string, lang: Lang) {
     asDate(end),
   )
 }
+
+export const daysUntil = (iso: string) => Math.round((Date.parse(iso) - Date.parse(todayIso())) / 86_400_000)

@@ -7,7 +7,7 @@ type Look = { variant?: Variant; size?: 'm' | 'l'; icon?: LucideIcon }
 export function Button({ variant = 'outline', size = 'm', icon: Icon, children, className = '', ...rest }: Look & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button type="button" className={`button ${variant} size-${size} ${className}`} {...rest}>
-      {Icon && <Icon size={20} strokeWidth={1.6} aria-hidden />}
+      {Icon && <Icon size={20} strokeWidth={1.5} aria-hidden />}
       {children}
     </button>
   )
@@ -16,7 +16,7 @@ export function Button({ variant = 'outline', size = 'm', icon: Icon, children, 
 export function LinkButton({ variant = 'outline', size = 'm', icon: Icon, children, ...rest }: Look & AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
     <a className={`button ${variant} size-${size}`} {...rest}>
-      {Icon && <Icon size={20} strokeWidth={1.6} aria-hidden />}
+      {Icon && <Icon size={20} strokeWidth={1.5} aria-hidden />}
       {children}
     </a>
   )
@@ -25,7 +25,7 @@ export function LinkButton({ variant = 'outline', size = 'm', icon: Icon, childr
 export function IconButton({ icon: Icon, label, className = '', ...rest }: { icon: LucideIcon; label: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button type="button" className={`icon-button ${className}`} aria-label={label} title={label} {...rest}>
-      <Icon size={20} strokeWidth={1.6} aria-hidden />
+      <Icon size={20} strokeWidth={1.5} aria-hidden />
     </button>
   )
 }
@@ -41,13 +41,14 @@ export function Title({ children }: { children: ReactNode }) {
 
 type FieldProps = {
   label: string
+  icon?: LucideIcon
   note?: string
   hint?: ReactNode
   error?: string
   children: (ids: { id: string; 'aria-describedby'?: string; 'aria-invalid'?: true }) => ReactNode
 }
 
-export function Field({ label, note, hint, error, children }: FieldProps) {
+export function Field({ label, icon: Icon, note, hint, error, children }: FieldProps) {
   const id = useId()
   const hintId = `${id}-hint`
   const errorId = `${id}-error`
@@ -55,6 +56,7 @@ export function Field({ label, note, hint, error, children }: FieldProps) {
   return (
     <div className="field">
       <label htmlFor={id}>
+        {Icon && <Icon size={16} strokeWidth={1.75} aria-hidden />}
         {label}
         {note && <span className="note"> · {note}</span>}
       </label>
@@ -78,9 +80,9 @@ export function ErrorText({ id, children }: { id?: string; children: ReactNode }
   )
 }
 
-export function TextField({ label, note, hint, error, ...rest }: Omit<FieldProps, 'children'> & InputHTMLAttributes<HTMLInputElement>) {
+export function TextField({ label, icon, note, hint, error, ...rest }: Omit<FieldProps, 'children'> & InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <Field label={label} note={note} hint={hint} error={error}>
+    <Field label={label} icon={icon} note={note} hint={hint} error={error}>
       {(ids) => <input className="input" {...ids} {...rest} />}
     </Field>
   )
@@ -116,7 +118,7 @@ export function ChipGroup<T extends string>(props: {
               onChange={() => props.onToggle(value)}
               aria-invalid={props.error ? true : undefined}
             />
-            <Icon className="chip-icon" size={20} strokeWidth={1.6} aria-hidden />
+            <Icon className="chip-icon" size={20} strokeWidth={1.5} aria-hidden />
             <CheckCircle2 className="chip-check" size={20} strokeWidth={2} aria-hidden />
             {label}
           </label>
@@ -127,7 +129,7 @@ export function ChipGroup<T extends string>(props: {
   )
 }
 
-type Tone = 'success' | 'warning' | 'info' | 'brand' | 'neutral'
+type Tone = 'success' | 'warning' | 'info' | 'brand' | 'accent' | 'neutral'
 export function Badge({ tone, icon: Icon, children }: { tone: Tone; icon?: LucideIcon; children: ReactNode }) {
   return (
     <span className={`badge ${tone}`}>
@@ -142,7 +144,7 @@ export function Alert({ tone = 'info', children }: { tone?: keyof typeof ALERT_I
   const Icon = ALERT_ICONS[tone]
   return (
     <div className={`alert ${tone}`}>
-      <Icon size={20} strokeWidth={1.6} aria-hidden />
+      <Icon size={20} strokeWidth={1.5} aria-hidden />
       <div>{children}</div>
     </div>
   )
