@@ -148,6 +148,8 @@ html:has(.action-bar) { scroll-padding-bottom: 8rem; }
 .banner .eyebrow { color: var(--text-on-dark); }
 .banner h2 { font-size: clamp(2.25rem, 1.25rem + 2.2vw, 3.125rem); line-height: 1.12; }
 .banner h2 em { display: block; }
+.banner-toggle { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
+.banner-toggle:focus-visible { outline: 3px solid var(--text-on-dark); outline-offset: -8px; box-shadow: none; }
 .banner-controls, .banner-place { position: absolute; bottom: var(--space-8); z-index: 2; display: flex; align-items: center; min-height: 3rem; border: 1px solid var(--text-on-dark-muted); border-radius: var(--radius-sm); background: var(--scrim); backdrop-filter: blur(8px); color: var(--text-on-dark); font-size: 0.875rem; }
 .banner-controls { left: var(--space-10); }
 .banner-controls button { display: grid; place-items: center; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: inherit; cursor: pointer; }
