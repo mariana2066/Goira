@@ -1,14 +1,13 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, Compass, MapPin, Sparkles, Sun } from 'lucide-react'
-import { useId, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react'
+import { ArrowRight, ArrowUpRight, Compass, MapPin, Sparkles, Sun } from 'lucide-react'
+import { useId, useState, type CSSProperties } from 'react'
 import { GuideCards, NewTripCard, TripCard, nextTrip } from '../components/Cards'
 import { Layout } from '../components/Layout'
 import { TripIdeas } from '../components/TripIdeas'
-import { Alert, Button, LinkButton, TextField, Title, focusFirstError } from '../components/ui'
+import { TripStarter } from '../components/TripStarter'
+import { LinkButton, Title } from '../components/ui'
 import { GUIDES } from '../lib/guides'
 import { BANNER_PHOTOS } from '../lib/photos'
-import { EMPTY, toParams, validate, type Errors } from '../lib/tripValues'
-import { go, href } from '../router'
-import { newTrip } from '../services/draft'
+import { href } from '../router'
 import { useStore } from '../store'
 
 const pick = (...ids: string[]) => ids.flatMap((id) => GUIDES.find((x) => x.id === id) ?? [])
@@ -43,43 +42,10 @@ function Banner() {
 
 /** The start of the app, for guests and for people with an account. */
 export function Home() {
-  const { state, t, update, loading } = useStore()
-  const [values, setValues] = useState(EMPTY)
-  const [errors, setErrors] = useState<Errors>({})
-  const [status, setStatus] = useState<'idle' | 'busy' | 'failed'>('idle')
+  const { state, t, loading } = useStore()
   const id = useId()
   // While the account loads, a returning person must not be greeted as a new one.
   const first = state.trips.length === 0 && !(loading && state.user)
-
-  /** Only the three fields that a first plan needs. The rest can be added in the trip's details. */
-  const field = (name: 'destination' | 'start' | 'end') => {
-    const error = errors[name]
-    return {
-      value: values[name],
-      error: error && t(error),
-      onChange: (event: ChangeEvent<HTMLInputElement>) => {
-        const { value } = event.target
-        setValues((all) => ({ ...all, [name]: value }))
-        setErrors(({ [name]: _, ...rest }) => rest)
-      },
-    }
-  }
-
-  async function plan(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (status === 'busy') return
-    const found = validate(values)
-    setErrors(found)
-    if (Object.keys(found).length) return focusFirstError(event.currentTarget)
-    setStatus('busy')
-    try {
-      const trip = await newTrip(toParams(values))
-      update((s) => ({ ...s, trips: [trip, ...s.trips] }))
-      go('draft', trip.id)
-    } catch {
-      setStatus('failed')
-    }
-  }
 
   return (
     <Layout wide>
@@ -104,24 +70,8 @@ export function Home() {
             <h2 id={`${id}-escape`}>{t('start.escape')}</h2>
             <p>{t('start.escapeLead')}</p>
           </div>
-          <p className="aside-note">{t('start.small')}<ArrowDown size={20} strokeWidth={1.5} aria-hidden /></p>
         </div>
-        <form className="trip-line" noValidate onSubmit={plan}>
-          <TextField label={t('trip.destination')} icon={MapPin} placeholder={t('start.placeholder')} maxLength={80} required autoComplete="off" {...field('destination')} />
-          <TextField label={t('trip.start')} note={t('trip.optional')} type="date" {...field('start')} />
-          <TextField label={t('trip.end')} note={t('trip.optional')} type="date" min={values.start || undefined} {...field('end')} />
-          <Button type="submit" variant="primary" size="l" aria-disabled={status === 'busy'}>
-            {t(status === 'busy' ? 'trip.busy' : 'trip.submit')}
-            <ArrowRight size={20} strokeWidth={1.5} aria-hidden />
-          </Button>
-        </form>
-        <div role="alert">{status === 'failed' && <Alert tone="error">{t('trip.fail')}</Alert>}</div>
-        <p className="own-words">
-          {t('start.notSure')}
-          <a href={href('new', values.destination.trim())}>
-            <Sparkles size={20} strokeWidth={1.5} aria-hidden />{t('start.ownWords')}<ArrowUpRight size={16} strokeWidth={1.75} aria-hidden />
-          </a>
-        </p>
+        <TripStarter />
       </section>
 
       <section className="block" aria-labelledby={`${id}-trips`}>

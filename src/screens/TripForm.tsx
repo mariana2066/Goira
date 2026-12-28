@@ -3,8 +3,8 @@ import { useId, useState, type FormEvent } from 'react'
 import { Layout } from '../components/Layout'
 import { Alert, Button, ChipGroup, Field, TextField, Title, focusFirstError } from '../components/ui'
 import { CURRENCIES } from '../lib/money'
-import { parseTrip } from '../lib/parseTrip'
-import { EMPTY, toParams, toValues, validate, type Errors, type Name, type Values } from '../lib/tripValues'
+import { toParams, validate, type Name } from '../lib/tripValues'
+import { useTripValues } from '../lib/useTripValues'
 import { go, href } from '../router'
 import { createDraft, newTrip } from '../services/draft'
 import { useStore } from '../store'
@@ -13,31 +13,9 @@ import type { BudgetScope, Currency, Trip, TripParams } from '../types'
 /** ON-02. Also used to change the details of an existing trip. */
 export function TripForm({ trip, prompt: given = '' }: { trip?: Trip; prompt?: string }) {
   const { t, lang, update } = useStore()
-  const [prompt, setPrompt] = useState(given)
-  const [values, setValues] = useState<Values>(() => (trip ? toValues(trip) : given ? toValues(parseTrip(given, lang)) : EMPTY))
-  /** Fields the person typed in by hand. The free text never overwrites them. */
-  const [touched, setTouched] = useState<Name[]>([])
-  const [fromText, setFromText] = useState<Name[]>(() => (given ? (Object.keys(parseTrip(given, lang)) as Name[]) : []))
-  const [errors, setErrors] = useState<Errors>({})
+  const { prompt, readPrompt, values, set, fromText, errors, setErrors } = useTripValues(lang, given, trip)
   const [status, setStatus] = useState<'idle' | 'busy' | 'failed'>('idle')
   const currencyId = useId()
-
-  function readPrompt(text: string) {
-    setPrompt(text)
-    const parsed = parseTrip(text, lang)
-    const next = { ...toValues(parsed) }
-    for (const name of touched) Object.assign(next, { [name]: values[name] })
-    setValues(next)
-    setFromText((Object.keys(parsed) as Name[]).filter((name) => !touched.includes(name)))
-    setErrors({})
-  }
-
-  function set<N extends Name>(name: N, value: Values[N]) {
-    setValues((all) => ({ ...all, [name]: value }))
-    setTouched((all) => (all.includes(name) ? all : [...all, name]))
-    setFromText((all) => all.filter((x) => x !== name))
-    setErrors(({ [name]: _, ...rest }) => rest)
-  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
