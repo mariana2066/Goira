@@ -144,10 +144,12 @@ html:has(.action-bar) { scroll-padding-bottom: 8rem; }
 /* No veil on the photo: the photos in BANNER_PHOTOS are dark enough on the left for white text. */
 .banner .photo { position: absolute; inset: 0; object-position: var(--focus) var(--top); }
 .banner-text { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); max-width: 68%; padding: var(--space-10); text-shadow: 0 0 var(--space-3) var(--scrim); }
+.banner-controls { display: flex; align-items: center; gap: var(--space-2); margin: var(--space-4) 0 calc(-1 * var(--space-4)); }
+.banner-play { display: grid; place-items: center; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--text-on-dark); cursor: pointer; }
 .banner .eyebrow { color: var(--text-on-dark); }
 .banner h2 { font-size: clamp(2.25rem, 1.25rem + 2.2vw, 3.125rem); line-height: 1.12; }
 .banner h2 em { display: block; }
-.banner-count { align-self: flex-start; min-width: var(--target); min-height: var(--target); margin: var(--space-4) 0 calc(-1 * var(--space-4)); padding: 0; border: 0; background: none; color: var(--text-on-dark); font-size: 0.875rem; letter-spacing: 0.14em; text-align: left; cursor: pointer; }
+.banner-count { min-width: var(--target); min-height: var(--target); padding: 0; border: 0; background: none; color: var(--text-on-dark); font-size: 0.875rem; letter-spacing: 0.14em; text-align: left; cursor: pointer; }
 .banner-count span { color: var(--text-on-dark-muted); }
 .banner-count:hover { text-decoration: underline; text-underline-offset: 0.3em; }
 .banner-place { position: absolute; right: var(--space-8); bottom: var(--space-8); z-index: 2; display: flex; align-items: center; gap: var(--space-3); min-height: 3rem; padding: var(--space-2) var(--space-4); border: 1px solid var(--text-on-dark-muted); border-radius: var(--radius-sm); background: var(--scrim); backdrop-filter: blur(8px); color: var(--text-on-dark); font-size: 0.875rem; text-decoration: none; }
@@ -527,7 +529,7 @@ ol.bullets { list-style: decimal; }
 @media (max-width: 78rem) {
   .banner { flex-direction: column; align-items: stretch; border-radius: 0; background: none; color: var(--text); overflow: visible; }
   .banner .photo { position: relative; height: clamp(14rem, 28vw, 19rem); border-radius: var(--radius-xl); }
-  .banner :is(.eyebrow, .banner-count, .banner-count span) { color: var(--text-muted); }
+  .banner :is(.eyebrow, .banner-count, .banner-count span, .banner-play) { color: var(--text-muted); }
   .banner-text { max-width: none; padding: var(--space-6) 0 0; text-shadow: none; }
   .banner-place { right: auto; bottom: auto; top: var(--space-4); left: var(--space-4); }
 }
