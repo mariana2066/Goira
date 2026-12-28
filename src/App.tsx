@@ -46,6 +46,7 @@ export function App() {
     case 'search': return <SearchPage key={id} words={id} />
     case 'saved': return <Saved />
     case 'assistant':
+    case 'chat':
     case 'notifications': return <Planned page={page} />
     case 'profile': return <Profile />
     case 'join': return <Join code={id} />
