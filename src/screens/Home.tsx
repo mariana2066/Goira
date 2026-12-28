@@ -24,18 +24,18 @@ function Banner() {
   /** The place that a button is scrolling to. Until it is there, the places on the way don't count. */
   const goal = useRef<number | null>(null)
   const videos = useRef<(HTMLVideoElement | null)[]>([])
-  const [still] = useState(wantsStill)
+  const [stopped, setStopped] = useState(wantsStill)
   const all = BANNER_SLIDES.length
   const two = (n: number) => String(n).padStart(2, '0')
   const name = (id: string) => pick(id).map((place) => `${place[lang]}, ${place.country?.[lang]}`)[0]
 
-  // A video plays only while its place is in view, and never for someone who asked for less motion or data.
+  // A video plays only while its place is in view and nobody has stopped it. A click on it, or Space, stops and starts it.
   useEffect(() => {
-    // A browser may refuse to start it by itself, for example to save power: then its first frame stays.
-    const video = still ? null : videos.current[at]
-    video?.play().catch(() => {})
+    // A browser may refuse to start it by itself, for example to save power: then a click starts it.
+    const video = stopped ? null : videos.current[at]
+    video?.play().catch((error: Error) => error.name === 'NotAllowedError' && setStopped(true))
     return () => video?.pause()
-  }, [at, still])
+  }, [at, stopped])
 
   const go = (step: number) => {
     const next = (at + step + all) % all
@@ -67,10 +67,13 @@ function Banner() {
             return (
               <li key={slide.id} inert={i !== at}>
                 {slide.video ? (
-                  <video ref={(node) => { videos.current[i] = node }} className="photo" poster={slide.src} muted loop playsInline preload={still || i !== at ? 'none' : 'auto'} aria-hidden tabIndex={-1} style={look}>
-                    <source media="(max-width: 48rem)" src={slide.video.small} />
-                    <source src={slide.video.src} />
-                  </video>
+                  <>
+                    <video ref={(node) => { videos.current[i] = node }} className="photo" poster={slide.src} muted loop playsInline preload={stopped || i !== at ? 'none' : 'auto'} aria-hidden tabIndex={-1} style={look}>
+                      <source media="(max-width: 48rem)" src={slide.video.small} />
+                      <source src={slide.video.src} />
+                    </video>
+                    <button type="button" className="banner-toggle" aria-label={t(stopped ? 'start.play' : 'start.pause')} onClick={() => setStopped(!stopped)} />
+                  </>
                 ) : (
                   <img className="photo" src={slide.src} alt="" decoding="async" style={look} />
                 )}
