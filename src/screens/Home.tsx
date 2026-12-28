@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight, Compass, MapPin, Sparkles } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { GuideCards, NewTripCard, TripCard, nextTrip } from '../components/Cards'
 import { Layout } from '../components/Layout'
 import { TripIdeas } from '../components/TripIdeas'
@@ -35,6 +35,10 @@ function Banner() {
   /** Someone is going through the banner with the keyboard: nothing should change under their fingers. */
   const [held, setHeld] = useState(false)
   const touch = useRef({ x: 0, y: 0 })
+  /** The mouse button is down on the picture: it may be a drag to another place. */
+  const [dragging, setDragging] = useState(false)
+  /** The mouse moved while it was down, so the click that ends the drag is not a click. */
+  const dragged = useRef(false)
   const name = (id: string) => pick(id).map((place) => `${place[lang]}, ${place.country?.[lang]}`)[0]
 
   // Only the place on screen plays. The one before it keeps moving until it has faded out.
@@ -57,12 +61,60 @@ function Banner() {
   }, [])
   // The next place comes by itself until someone stops the pictures with a click or Space.
   useEffect(() => {
-    if (stopped || held || !seen) return
+    if (stopped || held || dragging || !seen) return
     const timer = setInterval(() => document.hidden || setAt((at + 1) % all), STAY)
     return () => clearInterval(timer)
-  }, [at, all, stopped, held, seen])
+  }, [at, all, stopped, held, dragging, seen])
 
-  const go = (step: number) => setAt((at + step + all) % all)
+  const go = useCallback((step: number) => setAt((now) => (now + step + all) % all), [all])
+
+  // Two fingers sideways on a trackpad. One swipe sends many events, and goes on by inertia after the fingers are up: it still turns one place.
+  useEffect(() => {
+    const box = view.current
+    if (!box) return
+    let sum = 0, last = 0, turned = 0, before = 0
+    const wheel = (event: WheelEvent) => {
+      const x = event.deltaX * (event.deltaMode === 1 ? 16 : 1)
+      if (Math.abs(x) <= Math.abs(event.deltaY)) return
+      // Otherwise the browser takes the swipe for "back".
+      event.preventDefault()
+      const now = event.timeStamp
+      const pushedAgain = now - turned > 500 && Math.abs(x) > 2 * Math.abs(before) + 4
+      if (now - last > 150 || (turned && pushedAgain)) sum = turned = 0
+      last = now
+      before = x
+      if (turned) return
+      sum += x
+      if (Math.abs(sum) < 50) return
+      turned = now
+      go(sum > 0 ? 1 : -1)
+    }
+    box.addEventListener('wheel', wheel, { passive: false })
+    return () => box.removeEventListener('wheel', wheel)
+  }, [go])
+
+  /** The mouse may be let go anywhere on the page, so the end of the drag is awaited on the window. */
+  const drag = (start: ReactPointerEvent) => {
+    if (start.pointerType !== 'mouse' || start.button !== 0) return
+    dragged.current = false
+    setDragging(true)
+    const move = (event: PointerEvent) => {
+      if (Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 8) dragged.current = true
+    }
+    const end = (event: PointerEvent) => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', end)
+      window.removeEventListener('pointercancel', end)
+      setDragging(false)
+      const x = event.clientX - start.clientX
+      if (event.type === 'pointerup' && Math.abs(x) > 40 && Math.abs(x) > Math.abs(event.clientY - start.clientY)) go(x < 0 ? 1 : -1)
+      // The click comes right after this event, if at all.
+      setTimeout(() => { dragged.current = false })
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', end)
+    window.addEventListener('pointercancel', end)
+  }
 
   return (
     <section className="banner" aria-labelledby="banner-title">
@@ -73,7 +125,8 @@ function Banner() {
         go(step)
       }}>
         <div
-          className="banner-track"
+          className={dragging ? 'banner-track dragging' : 'banner-track'}
+          onPointerDown={drag}
           onTouchStart={({ touches }) => { touch.current = { x: touches[0].clientX, y: touches[0].clientY } }}
           onTouchEnd={({ changedTouches }) => {
             const { x, y } = touch.current
@@ -93,7 +146,7 @@ function Banner() {
               </div>
             )
           })}
-          <button type="button" className="banner-toggle" aria-label={t(stopped ? 'start.play' : 'start.pause')} onClick={() => setStopped(!stopped)} />
+          <button type="button" className="banner-toggle" aria-label={t(stopped ? 'start.play' : 'start.pause')} onClick={() => dragged.current || setStopped(!stopped)} />
         </div>
         <a className="banner-place" href={href('guide', BANNER_SLIDES[at].id)}>
           <MapPin size={20} strokeWidth={1.5} aria-hidden />
