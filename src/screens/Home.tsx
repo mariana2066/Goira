@@ -83,14 +83,10 @@ function Banner() {
             const near = i === at || (seen && i === (at + 1) % all)
             return (
               <div key={slide.id} className={i === at ? 'banner-slide now' : 'banner-slide'} aria-hidden>
-                {slide.video ? (
-                  <video ref={(node) => { videos.current[i] = node }} className="photo" poster={slide.src} muted loop playsInline preload={near && !stopped ? 'auto' : 'none'} tabIndex={-1} style={look}>
-                    <source media="(max-width: 48rem)" src={slide.video.small} />
-                    <source src={slide.video.src} />
-                  </video>
-                ) : (
-                  <img className="photo" src={slide.src} alt="" decoding="async" style={look} />
-                )}
+                <video ref={(node) => { videos.current[i] = node }} className="photo" poster={slide.src} muted loop playsInline preload={near && !stopped ? 'auto' : 'none'} tabIndex={-1} style={look}>
+                  <source media="(max-width: 48rem)" src={slide.video.small} />
+                  <source src={slide.video.src} />
+                </video>
               </div>
             )
           })}
