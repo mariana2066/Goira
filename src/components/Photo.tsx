@@ -5,8 +5,8 @@ import { BANNER_PHOTOS, photoOf, PHOTO_LICENCE, PHOTOS } from '../lib/photos'
 import { useStore } from '../store'
 
 /** Decorative: the name of the place is always next to it. A place without a photo gets a plain tile. */
-export function Photo({ destination }: { destination: string }) {
-  const photo = photoOf(destination)
+export function Photo({ destination = '', id }: { destination?: string; /** Of the photo itself, where the text beside it isn't the name of a destination. */ id?: string }) {
+  const photo = id ? PHOTOS.find((x) => x.id === id) : photoOf(destination)
   return photo ? (
     <img className="photo" src={photo.src} alt="" loading="lazy" decoding="async" style={{ '--focus': `${photo.focus}%` } as CSSProperties} />
   ) : (

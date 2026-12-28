@@ -2,6 +2,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Compass, MapPin, Sparkles, Sun } f
 import { useId, useState, type ChangeEvent, type CSSProperties, type FormEvent } from 'react'
 import { GuideCards, NewTripCard, TripCard, nextTrip } from '../components/Cards'
 import { Layout } from '../components/Layout'
+import { TripIdeas } from '../components/TripIdeas'
 import { Alert, Button, LinkButton, TextField, Title, focusFirstError } from '../components/ui'
 import { GUIDES } from '../lib/guides'
 import { BANNER_PHOTOS } from '../lib/photos'
@@ -147,6 +148,8 @@ export function Home() {
         </div>
         <GuideCards guides={SHOWN} heading="h3" />
       </section>
+
+      <TripIdeas />
     </Layout>
   )
 }
