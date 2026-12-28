@@ -363,7 +363,7 @@ ol.bullets { list-style: decimal; }
 .trip-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); gap: var(--space-5); }
 .trip-card { position: relative; display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-5); height: 100%; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); color: var(--text); text-decoration: none; }
 .trip-card:hover { border-color: var(--action); }
-.trip-card:focus-visible, .new-trip:focus-visible, .guide-card:focus-visible { border-radius: var(--radius-xl); }
+.trip-card:focus-visible, .new-trip:focus-visible, .guide-card:focus-visible, .idea-card:focus-visible { border-radius: var(--radius-xl); }
 .trip-card .photo { height: 9.25rem; border-radius: var(--radius-md); }
 .trip-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-1) var(--space-8) var(--space-1) 0; }
 .trip-body .eyebrow { font-size: 0.6875rem; }
@@ -388,6 +388,26 @@ ol.bullets { list-style: decimal; }
 .guide-text .eyebrow { color: var(--text-on-dark); font-size: 0.6875rem; }
 .guide-text :is(h2, h3) { font-size: 1.875rem; line-height: 2.375rem; }
 .guide-card .corner { position: absolute; right: var(--space-6); bottom: var(--space-6); }
+/* Trip ideas: a row scrolls sideways when its cards don't fit. The padding keeps the focus ring inside the scrolling box. */
+.ideas-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--target); }
+.ideas-head h3 { display: flex; align-items: center; gap: var(--space-2); }
+.ideas-head h3 svg { color: var(--accent); }
+.ideas-head:not(:first-of-type) { margin-top: var(--space-3); }
+.round-link { display: grid; place-items: center; flex: none; width: var(--target); height: var(--target); border-radius: 50%; background: var(--surface-hover); color: var(--link-on-tint); }
+.round-link:hover { background: var(--surface-selected); }
+.round-link:focus-visible { border-radius: 50%; }
+.idea-row { --card: 10rem; --n: 6; display: grid; grid-auto-flow: column; grid-auto-columns: max(var(--card), (100% - (var(--n) - 1) * var(--space-4)) / var(--n)); gap: var(--space-4); margin: calc(-1 * var(--space-2)); padding: var(--space-2); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: var(--space-2); scrollbar-width: thin; list-style: none; }
+.idea-row.tall { --card: 12.5rem; --n: 5; }
+.idea-row li { scroll-snap-align: start; }
+.idea-card { position: relative; display: flex; align-items: flex-end; height: 100%; min-height: 11.5rem; border-radius: var(--radius-xl); overflow: hidden; background: var(--surface-dark); color: var(--text-on-dark); text-decoration: none; }
+.tall .idea-card { min-height: 17.5rem; }
+.idea-card .photo { position: absolute; inset: 0; transition: transform 0.4s; }
+.idea-card:hover .photo { transform: scale(1.03); }
+.idea-text { position: relative; display: flex; flex-direction: column; width: 100%; padding: var(--space-12) var(--space-4) var(--space-4); background: linear-gradient(transparent, var(--scrim) var(--space-12)); font-size: 0.875rem; line-height: 1.25rem; }
+.idea-text strong { font: var(--weight-heading) 1.25rem/1.625rem var(--font-serif); text-wrap: balance; }
+.tall .idea-text strong { font-size: 1.125rem; line-height: 1.5rem; }
+.idea-author { position: absolute; top: var(--space-4); left: var(--space-4); display: flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--surface); color: var(--text); font: var(--weight-heading) 1.25rem/1 var(--font-serif); }
+.idea-author span { width: 0.3em; height: 0.3em; margin-left: 0.05em; border-radius: 50%; background: var(--accent); }
 .heart { display: grid; place-items: center; flex: none; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: 50%; background: var(--surface); color: var(--text); cursor: pointer; }
 .guide-item .heart { position: absolute; top: var(--space-4); right: var(--space-4); }
 .heart:hover { background: var(--surface-hover); }
