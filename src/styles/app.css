@@ -150,12 +150,14 @@ html:has(.action-bar) { scroll-padding-bottom: 8rem; }
 .banner h2 em { display: block; }
 .banner-toggle { position: absolute; inset: 0; z-index: 1; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
 .banner-toggle:focus-visible { outline: 3px solid var(--text-on-dark); outline-offset: -8px; box-shadow: none; }
-.banner-controls, .banner-place { position: absolute; bottom: var(--space-8); z-index: 2; display: flex; align-items: center; min-height: 3rem; border: 1px solid var(--text-on-dark-muted); border-radius: var(--radius-sm); background: var(--scrim); backdrop-filter: blur(8px); color: var(--text-on-dark); font-size: 0.875rem; }
-.banner-controls { left: var(--space-10); }
-.banner-controls button { display: grid; place-items: center; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: inherit; cursor: pointer; }
-.banner-controls button:hover { background: var(--surface-dark); }
-.banner-count { padding: 0 var(--space-1); letter-spacing: 0.14em; white-space: nowrap; }
-.banner-count span { color: var(--text-on-dark-muted); }
+.banner-controls, .banner-place { position: absolute; bottom: var(--space-8); z-index: 2; display: flex; align-items: center; min-height: 3rem; color: var(--text-on-dark); font-size: 0.875rem; }
+.banner-place { border: 1px solid var(--text-on-dark-muted); border-radius: var(--radius-sm); background: var(--scrim); backdrop-filter: blur(8px); }
+/* Bare arrows and a count: only a soft shadow keeps them readable on light sand. The first arrow lines up with the text above. */
+.banner-controls { left: calc(var(--space-10) - var(--space-3)); }
+.banner-controls svg, .banner-count { filter: drop-shadow(0 0 1px var(--surface-dark)) drop-shadow(0 0 var(--space-1) var(--surface-dark)) drop-shadow(0 0 var(--space-2) var(--scrim)); }
+.banner-controls button { display: grid; place-items: center; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.banner-controls button:hover { background: var(--scrim); }
+.banner-count { font-size: 0.8125rem; letter-spacing: 0.08em; white-space: nowrap; }
 .banner-place { right: var(--space-8); gap: var(--space-3); padding: var(--space-2) var(--space-4); text-decoration: none; }
 .banner-place:hover { background: var(--surface-dark); }
 .banner :focus-visible { box-shadow: 0 0 0 2px var(--surface-dark), 0 0 0 4px var(--focus-gap); }
@@ -559,9 +561,9 @@ html:has(.ask) { scroll-padding-bottom: 7rem; }
   .banner-track li { min-height: 0; height: clamp(14rem, 28vw, 19rem); aspect-ratio: auto; }
   .banner .eyebrow { color: var(--text-muted); }
   .banner-text { position: static; max-width: none; padding: var(--space-6) 0 0; text-shadow: none; }
-  .banner-controls { position: static; width: fit-content; margin-top: var(--space-4); border-color: var(--border); background: var(--surface); backdrop-filter: none; color: var(--text); }
+  .banner-controls { position: static; width: fit-content; margin: var(--space-2) 0 0 calc(-1 * var(--space-3)); color: var(--text-muted); }
+  .banner-controls svg, .banner-count { filter: none; }
   .banner-controls button:hover { background: var(--surface-hover); }
-  .banner-count span { color: var(--text-muted); }
   .banner-place { right: auto; bottom: auto; top: var(--space-4); left: var(--space-4); }
 }
 @media (max-width: 60rem) {
