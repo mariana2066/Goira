@@ -3,17 +3,17 @@ import { useSyncExternalStore } from 'react'
 /**
  * Routes live in the hash, so the app can be hosted as plain files. The sections follow docs/information-architecture.md.
  *   (empty): home
- *   sections: inspiration · guide-<destination> · trips · search[-<words>] · assistant · saved · notifications · profile
+ *   sections: inspiration · guide-<destination> · trips · search[-<words>] · assistant · chat · saved · notifications · profile
  *   setting up a trip: new[-<description>] · signin · edit-<trip> · draft-<trip> · signup-<trip> · style[-<trip>]
  *                      bookings-<trip> · review-<trip> · friends-<trip>
  *   a finished trip: trip-<trip>; an invitation: join-<code>
  */
 export type Page =
-  | 'start' | 'inspiration' | 'guide' | 'trips' | 'search' | 'assistant' | 'saved' | 'notifications' | 'profile'
+  | 'start' | 'inspiration' | 'guide' | 'trips' | 'search' | 'assistant' | 'chat' | 'saved' | 'notifications' | 'profile'
   | 'new' | 'signin' | 'edit' | 'draft' | 'signup' | 'style' | 'bookings' | 'review' | 'friends' | 'trip' | 'join'
 export type Route = { page: Page; id: string }
 
-const ALONE: Page[] = ['inspiration', 'trips', 'search', 'assistant', 'saved', 'notifications', 'profile', 'new', 'signin', 'style']
+const ALONE: Page[] = ['inspiration', 'trips', 'search', 'assistant', 'chat', 'saved', 'notifications', 'profile', 'new', 'signin', 'style']
 const WITH_ID: Page[] = ['guide', 'search', 'new', 'edit', 'draft', 'signup', 'style', 'bookings', 'review', 'friends', 'trip', 'join']
 
 function decode(value: string) {
