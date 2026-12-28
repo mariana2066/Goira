@@ -51,18 +51,13 @@ function MainMenu({ page }: { page: Page }) {
     <>
       <Button className="menu-button" icon={Menu} aria-expanded={open} aria-controls="main-menu" onClick={() => setOpen(!open)}>{t('nav.open')}</Button>
       <nav id="main-menu" className={open ? 'side-nav open' : 'side-nav'} aria-label={t('app.menu')}>
-        <p className="eyebrow" id="nav-chapter">{t('nav.chapter')}</p>
-        <ul aria-labelledby="nav-chapter">
+        <ul>
           {OPEN.map((section) => <li key={section.page}>{link(section)}</li>)}
         </ul>
         <p className="eyebrow" id="nav-yours">{t('nav.yours')}</p>
         <ul aria-labelledby="nav-yours">
           {PERSONAL.map((section) => <li key={section.page}>{link(section)}</li>)}
         </ul>
-        <a className="somewhere" href={href('inspiration')}>
-          <Compass size={32} strokeWidth={1.5} aria-hidden />
-          {t('nav.somewhere')}
-        </a>
       </nav>
     </>
   )
