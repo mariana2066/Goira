@@ -24,6 +24,9 @@ const FADE = 900
 function Banner() {
   const { t, lang } = useStore()
   const [at, setAt] = useState(0)
+  /** Where the terracotta drop came from, so that it stretches the right way. */
+  const [drop, setDrop] = useState({ at: 0, from: 0 })
+  if (drop.at !== at) setDrop({ at, from: drop.at })
   const videos = useRef<(HTMLVideoElement | null)[]>([])
   const [stopped, setStopped] = useState(wantsStill)
   const all = BANNER_SLIDES.length
@@ -97,10 +100,14 @@ function Banner() {
           {name(BANNER_SLIDES[at].id)}
           <ArrowUpRight size={20} strokeWidth={1.5} aria-hidden />
         </a>
-        <div className="banner-dots" role="group" aria-label={t('start.places')}>
+        <div className="banner-dots" role="group" aria-label={t('start.places')} style={{ '--at': at, '--all': all } as CSSProperties}>
           {BANNER_SLIDES.map((slide, i) => (
             <button key={slide.id} type="button" aria-label={t('start.placeNow', { n: i + 1, all, place: name(slide.id) ?? '' })} aria-current={i === at || undefined} onClick={() => setAt(i)} />
           ))}
+          <span className={at < drop.from ? 'banner-drop leftward' : 'banner-drop'} aria-hidden>
+            {/* A new key plays the pinch again at every change. */}
+            <span key={at} className={drop.at === drop.from ? undefined : 'flow'} />
+          </span>
         </div>
       </div>
       <div className="banner-text">

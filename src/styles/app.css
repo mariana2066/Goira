@@ -155,9 +155,15 @@ html:has(.action-bar) { scroll-padding-bottom: 8rem; }
 /* One plain ball a place, the current one larger and terracotta. The soft shadow keeps them apart from light sand. */
 .banner-dots { position: absolute; bottom: var(--space-8); left: calc(var(--space-10) - 3px); z-index: 2; display: flex; align-items: center; }
 .banner-dots button { display: grid; place-items: center; width: var(--space-6); height: var(--target); padding: 0; border: 0; background: none; cursor: pointer; }
-.banner-dots button::before { content: ''; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: var(--text-on-dark); box-shadow: 0 0 var(--space-2) var(--scrim); opacity: 0.6; transform: scale(0.67); transition: transform 0.4s, opacity 0.4s, background-color 0.4s; }
-.banner-dots button:hover::before { opacity: 0.9; }
-.banner-dots button[aria-current]::before { background: var(--accent); opacity: 1; transform: none; }
+.banner-dots button::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--text-on-dark); box-shadow: 0 0 var(--space-2) var(--scrim); opacity: 0.6; transition: transform 0.5s 0.25s, opacity 0.3s; }
+.banner-dots button:hover::before { opacity: 0.9; transform: scale(1.25); transition-delay: 0s; }
+.banner-dots button[aria-current]::before { transform: scale(0); }
+/* The current place: one drop that flows from dot to dot. Its front edge sets off first, the back edge follows, and the middle gets thinner on the way. */
+.banner-drop { --size: 1.125rem; --inset: calc((var(--space-6) - var(--size)) / 2); position: absolute; top: calc(50% - var(--size) / 2); left: calc(var(--at) * var(--space-6) + var(--inset)); right: calc((var(--all) - 1 - var(--at)) * var(--space-6) + var(--inset)); height: var(--size); pointer-events: none; transition: right 0.5s cubic-bezier(0.45, 0, 0.2, 1), left 0.6s 0.25s cubic-bezier(0.45, 0, 0.2, 1); }
+.banner-drop.leftward { transition: left 0.5s cubic-bezier(0.45, 0, 0.2, 1), right 0.6s 0.25s cubic-bezier(0.45, 0, 0.2, 1); }
+.banner-drop > span { display: block; height: 100%; border-radius: var(--size); background: var(--accent); box-shadow: 0 0 var(--space-2) var(--scrim); }
+.banner-drop > .flow { animation: drop-flow 1s ease-in-out; }
+@keyframes drop-flow { 40% { transform: scaleY(0.5); } 78% { transform: scaleY(1.12); } 90% { transform: scaleY(0.96); } }
 .banner-place { right: var(--space-8); gap: var(--space-3); padding: var(--space-2) var(--space-4); text-decoration: none; }
 .banner-place:hover { background: var(--surface-dark); }
 .banner :focus-visible { box-shadow: 0 0 0 2px var(--surface-dark), 0 0 0 4px var(--focus-gap); }
@@ -534,8 +540,9 @@ ol.bullets { list-style: decimal; }
   .banner-slide { min-height: 0; height: clamp(14rem, 28vw, 19rem); aspect-ratio: auto; }
   .banner .eyebrow { color: var(--text-muted); }
   .banner-text { position: static; max-width: none; padding: var(--space-6) 0 0; text-shadow: none; }
-  .banner-dots { position: static; width: fit-content; margin: var(--space-2) 0 0 -3px; }
+  .banner-dots { position: relative; bottom: auto; left: auto; width: fit-content; margin: var(--space-2) 0 0 -3px; }
   .banner-dots button::before { background: var(--border-control); box-shadow: none; }
+  .banner-drop > span { box-shadow: none; }
   .banner-place { right: auto; bottom: auto; top: var(--space-4); left: var(--space-4); }
 }
 @media (max-width: 60rem) {
@@ -575,4 +582,6 @@ ol.bullets { list-style: decimal; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+  .banner-dots button::before { transition: none; }
+  .banner-drop > .flow { animation: none; }
 }
