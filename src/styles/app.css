@@ -425,6 +425,32 @@ ol.bullets { list-style: decimal; }
 .empty .photo-fan .photo { width: 9rem; height: 11rem; }
 .reset { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-4); }
 
+/* The chat with the assistant: a line at the bottom of the window. The page gets room under its end, and focus never hides behind the line. */
+.shell:has(.ask) > .main { padding-bottom: 7rem; }
+html:has(.ask) { scroll-padding-bottom: 7rem; }
+.ask { position: fixed; z-index: 5; inset: auto var(--space-4) var(--space-4); max-width: 60rem; margin-inline: auto; border: 1px solid var(--border); border-radius: 1.75rem; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(20px); box-shadow: var(--shadow-raised); }
+.ask:has(.ask-panel) { background: var(--surface); }
+.ask-line { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5); border-radius: inherit; }
+.ask-line > svg { color: var(--accent); }
+.ask-line input { flex: 1; min-height: var(--target); padding: 0; border: 0; background: none; }
+.ask-line input::placeholder { color: var(--text-muted); opacity: 1; }
+.ask-line input:focus { box-shadow: none; }
+.ask-line:has(input:focus-visible) { box-shadow: 0 0 0 2px var(--focus-gap), 0 0 0 4px var(--focus-ring); }
+.ask-send { display: grid; place-items: center; flex: none; width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: 50%; background: var(--surface-dark); color: var(--text-on-dark); cursor: pointer; }
+.ask-send:hover { background: var(--surface-dark-raised); }
+.ask-send:focus-visible { border-radius: 50%; }
+.ask-panel { display: flex; flex-direction: column; max-height: min(32rem, 100dvh - 7rem); border-bottom: 1px solid var(--border); }
+.ask-head { display: flex; align-items: center; justify-content: space-between; padding: var(--space-3) var(--space-3) var(--space-1) var(--space-5); }
+.ask-head h2 { display: flex; align-items: center; gap: var(--space-3); font-size: 1.25rem; line-height: 1.75rem; }
+.ask-head svg { color: var(--accent); }
+.ask-log { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-2) var(--space-5) var(--space-5); overflow-y: auto; overscroll-behavior: contain; }
+.ask-turn { display: flex; flex-direction: column; gap: var(--space-4); }
+.ask-mine { align-self: flex-end; max-width: 85%; padding: var(--space-3) var(--space-4); border-radius: var(--radius-xl); background: var(--surface-hover); }
+.ask-reply { display: flex; flex-direction: column; gap: var(--space-3); max-width: 44rem; }
+.ask-reply > [role='alert']:empty { display: none; }
+.ask-facts { font: var(--weight-heading) 1.25rem/1.75rem var(--font-serif); }
+.ask-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
 /* Wide windows: the header of a finished trip becomes a side menu */
 @media (min-width: 64rem) {
   .shell { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; }
@@ -441,6 +467,7 @@ ol.bullets { list-style: decimal; }
   .side .logo { padding-inline: var(--space-4); font-size: 2.75rem; }
   .shell .side-nav { display: flex; flex: 1 0 auto; }
   .shell .menu-button { display: none; }
+  .ask { left: calc(16.5rem + var(--space-12)); right: var(--space-12); }
 }
 
 @media (min-width: 64rem) and (min-height: 62rem) {
