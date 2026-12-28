@@ -152,13 +152,12 @@ html:has(.action-bar) { scroll-padding-bottom: 8rem; }
 .banner-toggle { position: absolute; inset: 0; z-index: 2; padding: 0; border: 0; border-radius: inherit; background: none; cursor: pointer; }
 .banner-toggle:focus-visible { outline: 3px solid var(--text-on-dark); outline-offset: -8px; box-shadow: none; }
 .banner-place { position: absolute; bottom: var(--space-8); z-index: 2; display: flex; align-items: center; min-height: 3rem; border: 1px solid var(--text-on-dark-muted); border-radius: var(--radius-sm); background: var(--scrim); backdrop-filter: blur(8px); color: var(--text-on-dark); font-size: 0.875rem; }
-/* One ball a place. The white ring keeps the terracotta apart from any picture. The first ball lines up with the text above. */
-.banner-dots { position: absolute; bottom: var(--space-8); left: calc(var(--space-10) - var(--space-2)); z-index: 2; display: flex; align-items: center; }
-.banner-dots button { display: grid; place-items: center; width: var(--space-8); height: var(--target); padding: 0; border: 0; background: none; cursor: pointer; }
-.banner-dots button::before { content: ''; width: var(--space-4); height: var(--space-4); border: 2px solid var(--text-on-dark); border-radius: 50%; background: var(--accent); box-shadow: 0 0 var(--space-2) var(--scrim); transition: transform 0.4s; }
-.banner-dots button:not([aria-current])::before { transform: scale(0.75); }
-.banner-dots button:hover::before { transform: scale(1); }
-.banner-dots button[aria-current]::before { transform: scale(1.375); }
+/* One plain ball a place, the current one larger and terracotta. The soft shadow keeps them apart from light sand. */
+.banner-dots { position: absolute; bottom: var(--space-8); left: calc(var(--space-10) - 3px); z-index: 2; display: flex; align-items: center; }
+.banner-dots button { display: grid; place-items: center; width: var(--space-6); height: var(--target); padding: 0; border: 0; background: none; cursor: pointer; }
+.banner-dots button::before { content: ''; width: 1.125rem; height: 1.125rem; border-radius: 50%; background: var(--text-on-dark); box-shadow: 0 0 var(--space-2) var(--scrim); opacity: 0.6; transform: scale(0.67); transition: transform 0.4s, opacity 0.4s, background-color 0.4s; }
+.banner-dots button:hover::before { opacity: 0.9; }
+.banner-dots button[aria-current]::before { background: var(--accent); opacity: 1; transform: none; }
 .banner-place { right: var(--space-8); gap: var(--space-3); padding: var(--space-2) var(--space-4); text-decoration: none; }
 .banner-place:hover { background: var(--surface-dark); }
 .banner :focus-visible { box-shadow: 0 0 0 2px var(--surface-dark), 0 0 0 4px var(--focus-gap); }
@@ -562,8 +561,8 @@ html:has(.ask) { scroll-padding-bottom: 7rem; }
   .banner-slide { min-height: 0; height: clamp(14rem, 28vw, 19rem); aspect-ratio: auto; }
   .banner .eyebrow { color: var(--text-muted); }
   .banner-text { position: static; max-width: none; padding: var(--space-6) 0 0; text-shadow: none; }
-  .banner-dots { position: static; width: fit-content; margin: var(--space-2) 0 0 calc(-1 * var(--space-2)); }
-  .banner-dots button::before { border-color: var(--accent); box-shadow: none; }
+  .banner-dots { position: static; width: fit-content; margin: var(--space-2) 0 0 -3px; }
+  .banner-dots button::before { background: var(--border-control); box-shadow: none; }
   .banner-place { right: auto; bottom: auto; top: var(--space-4); left: var(--space-4); }
 }
 @media (max-width: 60rem) {
