@@ -1,3 +1,4 @@
+import barcelonaVideo from '../assets/video/barcelona.mp4'
 import { findDestination } from './destinations'
 
 export type Photo = { id: string; src: string; title: string; author: string; page: string; /** What stays in view when the photo is cropped, in % from the left. */ focus: number }
@@ -51,12 +52,17 @@ const BANNER_FILES = import.meta.glob<string>('../assets/photos/banner/*.webp', 
  */
 export const BANNER_PHOTOS: (Photo & { /** The same as focus, from the top. */ top: number })[] = (
   [
-    // Atrani, on the Amalfi Coast. The town is made lighter and warmer; the sky keeps its evening light.
-    ['amalfi', 'Atrani\'s Landscape', 'Alessandro', 'https://www.flickr.com/photos/alessandrobl73/14094808433', 50, 22],
     ['paris', 'Sacre Coeur', 'Gabriel Flores Romero', 'https://www.flickr.com/photos/gabofr/41537839', 60, 10],
     ['carpathians', 'Yaremche', 'Denys Zadorozhnyi', 'https://www.flickr.com/photos/zadorozhnyi/3507749577', 30, 30],
   ] as const
 ).map(([id, title, author, page, focus, top]) => ({ id, title, author, page, focus, top, src: BANNER_FILES[`../assets/photos/banner/${id}.webp`] }))
+
+/** What the home page shows in turn. The first place is a silent looped video; its picture stands in while it loads and where motion is unwanted. */
+export const BANNER_SLIDES: { id: string; src: string; focus: number; top: number; video?: string }[] = [
+  // The seafront in Barceloneta, given by the product's owner. Its sky is made a deeper blue, so that white text can be read on it.
+  { id: 'barcelona', src: BANNER_FILES['../assets/photos/banner/barcelona.webp'], video: barcelonaVideo, focus: 30, top: 4 },
+  ...BANNER_PHOTOS,
+]
 
 /** Only a destination that we know has a photo: a photo of another place would mislead. */
 export function photoOf(destination: string): Photo | undefined {
