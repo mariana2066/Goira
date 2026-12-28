@@ -1,4 +1,5 @@
 import barcelonaVideo from '../assets/video/barcelona.mp4'
+import parisVideo from '../assets/video/paris.mp4'
 import { findDestination } from './destinations'
 
 export type Photo = { id: string; src: string; title: string; author: string; page: string; /** What stays in view when the photo is cropped, in % from the left. */ focus: number }
@@ -52,15 +53,16 @@ const BANNER_FILES = import.meta.glob<string>('../assets/photos/banner/*.webp', 
  */
 export const BANNER_PHOTOS: (Photo & { /** The same as focus, from the top. */ top: number })[] = (
   [
-    ['paris', 'Sacre Coeur', 'Gabriel Flores Romero', 'https://www.flickr.com/photos/gabofr/41537839', 60, 10],
     ['carpathians', 'Yaremche', 'Denys Zadorozhnyi', 'https://www.flickr.com/photos/zadorozhnyi/3507749577', 30, 48],
   ] as const
 ).map(([id, title, author, page, focus, top]) => ({ id, title, author, page, focus, top, src: BANNER_FILES[`../assets/photos/banner/${id}.webp`] }))
 
-/** What the home page shows in turn. The first place is a silent looped video; its picture stands in while it loads and where motion is unwanted. */
+/** What the home page shows in turn. The first two places are silent looped videos; a picture stands in while one loads and where motion is unwanted. */
 export const BANNER_SLIDES: { id: string; src: string; focus: number; top: number; video?: string }[] = [
   // The seafront in Barceloneta, given by the product's owner. Its sky is made a deeper blue, so that white text can be read on it.
   { id: 'barcelona', src: BANNER_FILES['../assets/photos/banner/barcelona.webp'], video: barcelonaVideo, focus: 30, top: 100 },
+  // The Louvre, given by the product's owner. The clouds behind the text are toned to a soft blue for the same reason; the rest is as filmed.
+  { id: 'paris', src: BANNER_FILES['../assets/photos/banner/paris.webp'], video: parisVideo, focus: 50, top: 44 },
   ...BANNER_PHOTOS,
 ]
 
