@@ -48,19 +48,19 @@ const BANNER_FILES = import.meta.glob<string>('../assets/photos/banner/*.webp', 
 
 /**
  * The wide photos on the home page. White text lies straight on them, without a veil,
- * so a photo fits here only if its left half is calm and dark. No test checks that: look at the page and measure the contrast.
+ * so a photo fits here only if its top left part is calm and dark. No test checks that: look at the page and measure the contrast.
  */
 export const BANNER_PHOTOS: (Photo & { /** The same as focus, from the top. */ top: number })[] = (
   [
     ['paris', 'Sacre Coeur', 'Gabriel Flores Romero', 'https://www.flickr.com/photos/gabofr/41537839', 60, 10],
-    ['carpathians', 'Yaremche', 'Denys Zadorozhnyi', 'https://www.flickr.com/photos/zadorozhnyi/3507749577', 30, 30],
+    ['carpathians', 'Yaremche', 'Denys Zadorozhnyi', 'https://www.flickr.com/photos/zadorozhnyi/3507749577', 30, 48],
   ] as const
 ).map(([id, title, author, page, focus, top]) => ({ id, title, author, page, focus, top, src: BANNER_FILES[`../assets/photos/banner/${id}.webp`] }))
 
 /** What the home page shows in turn. The first place is a silent looped video; its picture stands in while it loads and where motion is unwanted. */
 export const BANNER_SLIDES: { id: string; src: string; focus: number; top: number; video?: string }[] = [
   // The seafront in Barceloneta, given by the product's owner. Its sky is made a deeper blue, so that white text can be read on it.
-  { id: 'barcelona', src: BANNER_FILES['../assets/photos/banner/barcelona.webp'], video: barcelonaVideo, focus: 30, top: 4 },
+  { id: 'barcelona', src: BANNER_FILES['../assets/photos/banner/barcelona.webp'], video: barcelonaVideo, focus: 30, top: 100 },
   ...BANNER_PHOTOS,
 ]
 
