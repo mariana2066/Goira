@@ -18,7 +18,7 @@ const MAX_TEXT = 2000
 /** The counter appears when the text comes close to the limit. */
 const COUNT_FROM = 1800
 
-/** The form on the home page: one line with the free text, where, when and who. The text fills the other fields in as the person writes. */
+/** The form on the home page: one line with where, when, who and the free text. The text fills the other fields in as the person writes. */
 export function TripStarter() {
   const { state, t, lang, update } = useStore()
   const { prompt, readPrompt, values, set, errors, setErrors } = useTripValues(lang)
@@ -74,6 +74,9 @@ export function TripStarter() {
   return (
     <>
       <form className="trip-line" noValidate onSubmit={create}>
+        <TextField label={t('starter.where')} icon={MapPin} list={`${id}-places`} placeholder={t('starter.whereEmpty')} maxLength={80} required autoComplete="off" aria-invalid={errors.destination ? true : undefined} aria-describedby={errors.destination && `${id}-where-error`} value={values.destination} onChange={(event) => set('destination', event.target.value)} />
+        {opens('when', t('starter.when'), dates, t('starter.whenEmpty'), whenError)}
+        {opens('who', t('starter.who'), [people && t(people === 1 ? 'starter.one' : 'starter.people', { n: people }), party?.pets && `${t('who.pets').toLowerCase()}: ${party.pets}`].filter(Boolean).join(', '), t('starter.whoEmpty'), errors.people)}
         <Field label={name ? t('starter.titleName', { name }) : t('starter.title')} note={prompt.length >= COUNT_FROM ? `${prompt.length}/${MAX_TEXT}` : undefined}>
           {(ids) => (
             <div className="own-text">
@@ -103,9 +106,6 @@ export function TripStarter() {
             </div>
           )}
         </Field>
-        <TextField label={t('starter.where')} icon={MapPin} list={`${id}-places`} placeholder={t('starter.whereEmpty')} maxLength={80} required autoComplete="off" aria-invalid={errors.destination ? true : undefined} aria-describedby={errors.destination && `${id}-where-error`} value={values.destination} onChange={(event) => set('destination', event.target.value)} />
-        {opens('when', t('starter.when'), dates, t('starter.whenEmpty'), whenError)}
-        {opens('who', t('starter.who'), [people && t(people === 1 ? 'starter.one' : 'starter.people', { n: people }), party?.pets && `${t('who.pets').toLowerCase()}: ${party.pets}`].filter(Boolean).join(', '), t('starter.whoEmpty'), errors.people)}
         <Button type="submit" variant="primary" size="l" aria-disabled={status === 'busy'}>
           {t(status === 'busy' ? 'trip.busy' : 'starter.create')}
           <ArrowRight size={20} strokeWidth={1.5} aria-hidden />
