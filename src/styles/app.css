@@ -188,7 +188,7 @@ a.aside-note:hover { color: var(--link); }
 .escape-head { display: flex; align-items: center; gap: var(--space-4); }
 .escape-head h2 + p { margin-top: var(--space-1); font-size: 0.875rem; color: var(--text-muted); }
 /* One frame for four fields and the button. */
-.trip-line { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.15fr) repeat(2, minmax(0, 1fr)) auto; align-items: center; padding: var(--space-2) var(--space-3) var(--space-2) 0; border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.trip-line { display: grid; grid-template-columns: minmax(0, 1.15fr) repeat(2, minmax(0, 1fr)) minmax(0, 2fr) auto; align-items: center; padding: var(--space-2) var(--space-3) var(--space-2) 0; border: 1px solid var(--border); border-radius: var(--radius-lg); }
 .trip-line .field { gap: var(--space-1); align-self: start; height: 100%; padding: var(--space-2) var(--space-4); border-left: 1px solid var(--border); }
 .trip-line .field:first-child { padding-left: var(--space-6); border-left: 0; }
 .trip-line label { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--space-2); font-size: 0.875rem; line-height: 1.5rem; font-weight: var(--weight-strong); }
@@ -521,13 +521,13 @@ ol.bullets { list-style: decimal; }
 
 /* Narrow windows and large zoom */
 @media (min-width: 84.01rem) and (max-width: 90rem) {
-  .trip-line > .field:nth-child(2), .opens > button { padding-inline: var(--space-3); }
+  .trip-line > .field:first-child { padding-right: var(--space-3); }
+  .opens > button { padding-inline: var(--space-3); }
 }
 @media (max-width: 84rem) {
   .trip-line { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 0; }
-  .trip-line > .field:first-child { grid-column: 1 / -1; padding-left: var(--space-4); }
-  .trip-line > .field:nth-child(2) { border-left: 0; }
-  .trip-line > .field:nth-child(n + 2) { border-top: 1px solid var(--border); }
+  .trip-line > .field:first-child { padding-left: var(--space-4); }
+  .trip-line > .field:nth-child(4) { grid-column: 1 / -1; border-top: 1px solid var(--border); border-left: 0; }
   .trip-line > .button { grid-column: 1 / -1; margin: 0 var(--space-3) var(--space-3); }
 }
 @media (max-width: 80rem) {
@@ -571,8 +571,9 @@ ol.bullets { list-style: decimal; }
   .months { grid-template-columns: minmax(0, 1fr); }
   .modal-body, .modal-foot { padding-inline: var(--space-4); }
   .trip-line { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .trip-line > .field:nth-child(2) { grid-column: 1 / -1; }
-  .trip-line > .field:nth-child(3) { border-left: 0; }
+  .trip-line > .field:first-child { grid-column: 1 / -1; }
+  .trip-line > .field:nth-child(2) { border-left: 0; }
+  .trip-line > .field:nth-child(n + 2) { border-top: 1px solid var(--border); }
 }
 @media (max-width: 30rem) {
   .trip-card { grid-template-columns: 6rem minmax(0, 1fr); gap: var(--space-4); }
