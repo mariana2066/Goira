@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUpRight, Bell, ChevronRight, Heart, Check, Compass, House, LogIn, Luggage, Menu, MessageCircle, Search, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Key } from '../i18n'
 import { go, href, parseRoute, useHash, type Page } from '../router'
 import { useStore } from '../store'
@@ -37,13 +37,36 @@ function MainMenu({ page }: { page: Page }) {
   const [open, setOpen] = useState(false)
   const hash = useHash()
   useEffect(() => setOpen(false), [hash])
+  const [pointed, setPointed] = useState<Page>()
+  const leaving = useRef<number>(undefined)
+  const point = (to: Page) => {
+    window.clearTimeout(leaving.current)
+    setPointed(to)
+  }
+  // A short wait, so that the dot doesn't turn back in the gap between two rows.
+  const leave = () => {
+    window.clearTimeout(leaving.current)
+    leaving.current = window.setTimeout(() => setPointed(undefined), 120)
+  }
+  useEffect(() => () => window.clearTimeout(leaving.current), [])
+  // The dot is at the row under the mouse or the focus, otherwise at the current section. The other rows keep a hidden one.
+  const sections = [...OPEN, ...PERSONAL].map((x) => x.page)
+  const at = pointed ?? (sections.includes(page) ? page : PARENT[page])
 
   const link = ({ page: to, label, icon: Icon, soon }: Section) => (
-    <a className="nav-link" href={href(to)} aria-current={page === to ? 'page' : PARENT[page] === to ? 'true' : undefined}>
+    <a
+      className="nav-link"
+      href={href(to)}
+      data-page={to}
+      aria-current={page === to ? 'page' : PARENT[page] === to ? 'true' : undefined}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && point(to)}
+      onPointerLeave={leave}
+      onFocus={(event) => event.currentTarget.matches(':focus-visible') && point(to)}
+      onBlur={leave}
+    >
       <Icon size={20} strokeWidth={1.5} aria-hidden />
       {t(label)}
-      {soon && <span className="nav-soon">{t('nav.soon')}</span>}
-      <span className="nav-dot" aria-hidden />
+      {soon ? <span className="nav-soon">{t('nav.soon')}</span> : <span className={at === to ? 'nav-dot' : 'nav-dot away'} aria-hidden><span /></span>}
     </a>
   )
   return (
