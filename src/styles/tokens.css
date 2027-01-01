@@ -15,9 +15,9 @@
   --stone-500: #8c857b;
   --stone-600: #6d685e;
   --stone-700: #57534b;
-  --terracotta-600: #a8593b;
-  --terracotta-700: #934a2e;
-  --terracotta-800: #783a22;
+  --terracotta-600: #c84501;
+  --terracotta-700: #a73a04;
+  --terracotta-800: #862f05;
   --forest-100: #e4ebe4;
   --forest-200: #c9d3cb;
   --forest-800: #31413a;
@@ -98,7 +98,7 @@
   /* Chart colours: each at least 3:1 on white. */
   --chart-1: var(--forest-900);
   --chart-2: #4b8567;
-  --chart-3: #a8593b;
+  --chart-3: #c84501;
   --chart-4: #9a7419;
 
   /* The veil over a photo, --forest-900 at 72%. White text stays readable on it over any photo. */
