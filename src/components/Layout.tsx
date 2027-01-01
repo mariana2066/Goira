@@ -66,7 +66,7 @@ function MainMenu({ page }: { page: Page }) {
     >
       <Icon size={20} strokeWidth={1.5} aria-hidden />
       {t(label)}
-      {soon ? <span className="nav-soon">{t('nav.soon')}</span> : <span className={at === to ? 'nav-dot' : 'nav-dot away'} aria-hidden />}
+      {soon ? <span className="nav-soon">{t('nav.soon')}</span> : <span className={at === to ? 'nav-dot' : 'nav-dot away'} aria-hidden><span /></span>}
     </a>
   )
   return (

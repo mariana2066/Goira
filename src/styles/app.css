@@ -50,12 +50,10 @@ h1:focus-visible, h2:focus-visible, main:focus-visible { outline: none; box-shad
 .nav-link { display: flex; align-items: center; gap: var(--space-4); min-height: 3rem; padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); color: var(--text-muted); line-height: 1.25rem; text-decoration: none; }
 .nav-link:hover { color: var(--text); background: var(--surface-soft); }
 .nav-link[aria-current] { background: var(--surface-selected); color: var(--link-on-tint); font-weight: var(--weight-strong); }
-/* The dot of the menu. It comes into a row as a small map pin, which then softly turns into the dot; it leaves the same
-   way back. The pin is a circle with one sharp corner, turned so that the corner points down. */
-.nav-dot { position: relative; flex: none; width: 0.4rem; height: 0.4rem; margin-left: auto; border-radius: 50%; background: var(--accent); rotate: 45deg; transition: opacity 0.25s ease-out, translate 0.4s cubic-bezier(0.2, 0.7, 0.3, 1), scale 0.55s 0.4s cubic-bezier(0.5, 0, 0.2, 1), border-radius 0.55s 0.4s cubic-bezier(0.5, 0, 0.2, 1); }
-.nav-dot::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--surface); scale: 0; transition: scale 0.4s 0.4s cubic-bezier(0.5, 0, 0.2, 1); }
-.nav-dot.away { opacity: 0; translate: 0 -0.375rem; scale: 2.4; border-radius: 50% 50% 0 50%; transition: opacity 0.2s 0.15s ease-in, translate 0.35s ease-in, scale 0.35s ease-in-out, border-radius 0.35s ease-in-out; }
-.nav-dot.away::before { scale: 0.4; transition-duration: 0.3s; transition-delay: 0s; }
+/* The dot of the menu. It rises in a row like the sun from behind a soft horizon, and sets in the row that it leaves. */
+.nav-dot { position: relative; flex: none; width: 1rem; height: 1.375rem; margin-left: auto; margin-right: -0.3125rem; mask: linear-gradient(#000 68%, transparent 86%); }
+.nav-dot > span { position: absolute; left: 0.3125rem; top: 0.5rem; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--accent); transition: translate 0.75s 0.12s cubic-bezier(0.22, 0.7, 0.25, 1), background 0.9s 0.12s ease-out; }
+.nav-dot.away > span { translate: 0 0.8125rem; background: color-mix(in srgb, var(--accent) 50%, var(--surface-selected)); transition: translate 0.5s cubic-bezier(0.5, 0, 0.75, 0.5), background 0.4s; }
 .nav-link:focus-visible { border-radius: var(--radius-md); }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .crumbs { display: none; align-items: center; gap: var(--space-3); color: var(--text-muted); font-size: 0.875rem; }
@@ -589,5 +587,4 @@ ol.bullets { list-style: decimal; }
   * { transition: none !important; }
   .banner-dots button::before { transition: none; }
   .banner-drop > .flow { animation: none; }
-  .nav-dot::before { transition: none !important; }
 }
