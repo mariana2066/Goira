@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUpRight, Bell, ChevronRight, Heart, Check, Compass, House, LogIn, Luggage, Menu, MessageCircle, Search, Sparkles, UserRound, type LucideIcon } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Key } from '../i18n'
 import { go, href, parseRoute, useHash, type Page } from '../router'
 import { useStore } from '../store'
@@ -33,40 +33,6 @@ const LANGS: { value: Lang; short: string; name: string }[] = [
   { value: 'uk', short: 'УКР', name: 'Українська' },
 ]
 
-/**
- * The dot of the menu: it rests at the current section and flows to the one under the mouse or the keyboard focus.
- * `y` is the middle of that row inside the menu; without a row there is no dot.
- */
-function MenuDrop({ target }: { target?: Page }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  const [drop, setDrop] = useState<{ y?: number; way: 'still' | 'down' | 'up'; turn: number }>({ way: 'still', turn: 0 })
-  useLayoutEffect(() => {
-    const menu = ref.current?.parentElement
-    if (!menu) return
-    const place = (flows: boolean) => {
-      const row = menu.querySelector<HTMLElement>(`[data-page='${target}']`)
-      const y = row && row.offsetHeight > 0 ? row.offsetTop + row.offsetHeight / 2 : undefined
-      setDrop((old) => {
-        if (old.y === y) return old
-        const way = !flows || y === undefined || old.y === undefined ? 'still' : y > old.y ? 'down' : 'up'
-        return { y, way, turn: old.turn + 1 }
-      })
-    }
-    place(true)
-    // Rows also move when the menu opens or the window changes; the dot then just goes along.
-    if (typeof ResizeObserver === 'undefined') return
-    const watch = new ResizeObserver(() => place(false))
-    for (const el of [menu, ...menu.querySelectorAll('ul')]) watch.observe(el)
-    return () => watch.disconnect()
-  }, [target])
-  return (
-    <span ref={ref} className={`nav-drop ${drop.way}`} style={{ '--y': `${drop.y ?? 0}px` } as CSSProperties} hidden={drop.y === undefined} aria-hidden>
-      {/* A new key starts the thinning again at every move. */}
-      <span key={drop.turn} />
-    </span>
-  )
-}
-
 function MainMenu({ page }: { page: Page }) {
   const { t } = useStore()
   const [open, setOpen] = useState(false)
@@ -84,7 +50,11 @@ function MainMenu({ page }: { page: Page }) {
     leaving.current = window.setTimeout(() => setPointed(undefined), 120)
   }
   useEffect(() => () => window.clearTimeout(leaving.current), [])
-  const current = [...OPEN, ...PERSONAL].find((x) => x.page === page || x.page === PARENT[page])?.page
+  // The dot is at the row under the mouse or the focus, otherwise at the current section. Every other row keeps a
+  // hidden one on the side that faces it, so the dot seems to flow over without crossing the gap between rows.
+  const sections = [...OPEN, ...PERSONAL].map((x) => x.page)
+  const at = sections.indexOf(pointed ?? (sections.includes(page) ? page : PARENT[page] ?? page))
+  const dot = (to: Page) => (at < 0 || sections.indexOf(to) === at ? '' : sections.indexOf(to) < at ? ' above' : ' below')
 
   const link = ({ page: to, label, icon: Icon, soon }: Section) => (
     <a
@@ -99,7 +69,7 @@ function MainMenu({ page }: { page: Page }) {
     >
       <Icon size={20} strokeWidth={1.5} aria-hidden />
       {t(label)}
-      {soon && <span className="nav-soon">{t('nav.soon')}</span>}
+      {soon ? <span className="nav-soon">{t('nav.soon')}</span> : at >= 0 && <span className={`nav-dot${dot(to)}`} aria-hidden />}
     </a>
   )
   return (
@@ -113,7 +83,6 @@ function MainMenu({ page }: { page: Page }) {
         <ul aria-labelledby="nav-yours">
           {PERSONAL.map((section) => <li key={section.page}>{link(section)}</li>)}
         </ul>
-        <MenuDrop target={pointed ?? current} />
       </nav>
     </>
   )
