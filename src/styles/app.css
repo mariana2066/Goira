@@ -50,11 +50,18 @@ h1:focus-visible, h2:focus-visible, main:focus-visible { outline: none; box-shad
 .nav-link { display: flex; align-items: center; gap: var(--space-4); min-height: 3rem; padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); color: var(--text-muted); line-height: 1.25rem; text-decoration: none; }
 .nav-link:hover { color: var(--text); background: var(--surface-soft); }
 .nav-link[aria-current] { background: var(--surface-selected); color: var(--link-on-tint); font-weight: var(--weight-strong); }
-/* The dot of the menu. It leaves one row and comes into the next as a small drop, always inside the rows. */
-.nav-dot { flex: none; width: 0.4rem; height: 0.4rem; margin-left: auto; border-radius: var(--space-1); background: var(--accent); transition: translate 0.45s 0.08s cubic-bezier(0.3, 1.3, 0.5, 1), scale 0.45s 0.08s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.2s 0.08s; }
-.nav-dot:is(.above, .below) { opacity: 0; scale: 0.5 1.6; transition: translate 0.3s ease-in, scale 0.3s ease-in, opacity 0.2s 0.1s; }
-.nav-dot.above { translate: 0 var(--space-3); }
-.nav-dot.below { translate: 0 calc(-1 * var(--space-3)); }
+/* The dot of the menu. It draws together, stretches a little and leaves the row; in the next row it lands on a soft
+   spring, a smaller droplet joins it, and a ring spreads around it. All of it stays inside the rows. */
+.nav-dot { --spring: linear(0, 0.097, 0.318, 0.577, 0.814, 0.993, 1.106, 1.156, 1.16, 1.133, 1.093, 1.051, 1.017, 0.992, 0.978, 0.973, 0.975, 0.981, 0.988, 0.994, 0.999, 1.002, 1.004, 1.004, 1); position: relative; flex: none; width: 0.4rem; height: 0.4rem; margin-left: auto; border-radius: 50%; background: var(--accent); transition: translate 0.9s 0.1s var(--spring), scale 0.9s 0.1s var(--spring), opacity 0.25s 0.1s; }
+.nav-dot:is(.above, .below) { opacity: 0; scale: 0.45 1.6; transition: translate 0.42s cubic-bezier(0.5, -0.5, 0.7, 1), scale 0.42s cubic-bezier(0.5, -0.5, 0.7, 1), opacity 0.22s 0.2s; }
+.nav-dot.above { --way: 1; translate: 0 0.625rem; }
+.nav-dot.below { --way: -1; translate: 0 -0.625rem; }
+.nav-dot::before, .nav-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; }
+.nav-dot::before { background: inherit; scale: 0.6; transition: translate 0.5s 0.22s cubic-bezier(0.3, 0, 0.2, 1); }
+.nav-dot:is(.above, .below)::before { translate: 0 calc(var(--way) * 0.3rem); transition: translate 0.3s 0.1s ease-in; }
+.nav-dot::after { border: 1px solid var(--accent); opacity: 0; }
+.nav-dot.pointed::after { animation: nav-ring 0.8s 0.28s cubic-bezier(0.2, 0.6, 0.3, 1); }
+@keyframes nav-ring { from { scale: 1; opacity: 0.55; } to { scale: 3.4; opacity: 0; } }
 .nav-link:focus-visible { border-radius: var(--radius-md); }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .crumbs { display: none; align-items: center; gap: var(--space-3); color: var(--text-muted); font-size: 0.875rem; }
@@ -587,5 +594,6 @@ ol.bullets { list-style: decimal; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .banner-dots button::before { transition: none; }
-  .banner-drop > .flow { animation: none; }
+  .banner-drop > .flow, .nav-dot::after { animation: none !important; }
+  .nav-dot::before { transition: none !important; }
 }
