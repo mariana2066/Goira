@@ -49,11 +49,9 @@ function MainMenu({ page }: { page: Page }) {
     leaving.current = window.setTimeout(() => setPointed(undefined), 120)
   }
   useEffect(() => () => window.clearTimeout(leaving.current), [])
-  // The dot is at the row under the mouse or the focus, otherwise at the current section. Every other row keeps a
-  // hidden one on the side that faces it, so the dot seems to flow over without crossing the gap between rows.
+  // The dot is at the row under the mouse or the focus, otherwise at the current section. The other rows keep a hidden one.
   const sections = [...OPEN, ...PERSONAL].map((x) => x.page)
-  const at = sections.indexOf(pointed ?? (sections.includes(page) ? page : PARENT[page] ?? page))
-  const dot = (to: Page) => (at < 0 || sections.indexOf(to) === at ? (pointed ? ' pointed' : '') : sections.indexOf(to) < at ? ' above' : ' below')
+  const at = pointed ?? (sections.includes(page) ? page : PARENT[page])
 
   const link = ({ page: to, label, icon: Icon, soon }: Section) => (
     <a
@@ -68,7 +66,7 @@ function MainMenu({ page }: { page: Page }) {
     >
       <Icon size={20} strokeWidth={1.5} aria-hidden />
       {t(label)}
-      {soon ? <span className="nav-soon">{t('nav.soon')}</span> : at >= 0 && <span className={`nav-dot${dot(to)}`} aria-hidden />}
+      {soon ? <span className="nav-soon">{t('nav.soon')}</span> : <span className={at === to ? 'nav-dot' : 'nav-dot away'} aria-hidden />}
     </a>
   )
   return (
