@@ -54,7 +54,7 @@ function MainMenu({ page }: { page: Page }) {
   // hidden one on the side that faces it, so the dot seems to flow over without crossing the gap between rows.
   const sections = [...OPEN, ...PERSONAL].map((x) => x.page)
   const at = sections.indexOf(pointed ?? (sections.includes(page) ? page : PARENT[page] ?? page))
-  const dot = (to: Page) => (at < 0 || sections.indexOf(to) === at ? '' : sections.indexOf(to) < at ? ' above' : ' below')
+  const dot = (to: Page) => (at < 0 || sections.indexOf(to) === at ? (pointed ? ' pointed' : '') : sections.indexOf(to) < at ? ' above' : ' below')
 
   const link = ({ page: to, label, icon: Icon, soon }: Section) => (
     <a
