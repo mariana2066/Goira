@@ -5,6 +5,7 @@ import { go, href, parseRoute, useHash, type Page } from '../router'
 import { useMenuDot } from '../lib/menuDot'
 import { useStore } from '../store'
 import type { Lang } from '../types'
+import { AskBar } from './AskBar'
 import { PhotoCredits } from './Photo'
 import { Button, LinkButton } from './ui'
 
@@ -212,7 +213,7 @@ function Stepper({ flow, at }: Step) {
 }
 
 export function Layout({ step, back, wide, photos, children }: { step?: Step; back?: [Page, string]; wide?: boolean; /** A step that shows a photo. Pages with the menu always can. */ photos?: boolean; children: ReactNode }) {
-  const { t } = useStore()
+  const { t, space } = useStore()
   return (
     <div className={step ? 'page onboarding' : 'page shell'}>
       <Header shell={!step} />
@@ -234,6 +235,7 @@ export function Layout({ step, back, wide, photos, children }: { step?: Step; ba
         )}
         {(!step || photos) && <PhotoCredits />}
       </main>
+      {!step && space === 'own' && <AskBar />}
     </div>
   )
 }
