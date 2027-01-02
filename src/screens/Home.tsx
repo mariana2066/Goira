@@ -70,14 +70,7 @@ function Banner() {
     if (stopped) videos.current.forEach((video) => video?.pause())
     // A browser may refuse to start it by itself, for example to save power: then a click starts it.
     else videos.current[at]?.play().catch((error: Error) => error.name === 'NotAllowedError' && setStopped(true))
-    const rest = () =>
-      others.forEach((video) => {
-        if (!video || video.paused) return
-        video.pause()
-        // Too little left for the next turn: it starts again while nobody sees it, so the join of its loop isn't shown.
-        if (video.duration - video.currentTime < (STAY + 2 * FADE) / 1000) video.currentTime = 0
-      })
-    const timer = setTimeout(rest, FADE)
+    const timer = setTimeout(() => others.forEach((video) => video?.pause()), FADE)
     return () => clearTimeout(timer)
   }, [at, stopped])
   useEffect(() => () => videos.current.forEach((video) => video?.pause()), [])
