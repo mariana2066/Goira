@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowUpRight, Bell, ChevronRight, Heart, Check, Compass, Hou
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Key } from '../i18n'
 import { go, href, parseRoute, useHash, type Page } from '../router'
+import { useMenuDot } from '../lib/menuDot'
 import { useStore } from '../store'
 import type { Lang } from '../types'
 import { PhotoCredits } from './Photo'
@@ -39,9 +40,10 @@ function MainMenu({ page }: { page: Page }) {
   useEffect(() => setOpen(false), [hash])
   const [pointed, setPointed] = useState<Page>()
   const leaving = useRef<number>(undefined)
-  const point = (to: Page) => {
+  // A row with the "soon" tag has no place for the dot, so there it stays where it was.
+  const point = (to: Page, soon?: boolean) => {
     window.clearTimeout(leaving.current)
-    setPointed(to)
+    if (!soon) setPointed(to)
   }
   // A short wait, so that the dot doesn't turn back in the gap between two rows.
   const leave = () => {
@@ -49,9 +51,11 @@ function MainMenu({ page }: { page: Page }) {
     leaving.current = window.setTimeout(() => setPointed(undefined), 120)
   }
   useEffect(() => () => window.clearTimeout(leaving.current), [])
-  // The dot is at the row under the mouse or the focus, otherwise at the current section. The other rows keep a hidden one.
-  const sections = [...OPEN, ...PERSONAL].map((x) => x.page)
-  const at = pointed ?? (sections.includes(page) ? page : PARENT[page])
+  // The dot is at the row under the mouse or the focus, otherwise at the current section.
+  const sections = [...OPEN, ...PERSONAL]
+  const at = pointed ?? (sections.some((x) => x.page === page) ? page : PARENT[page])
+  const menu = useRef<HTMLElement>(null)
+  useMenuDot(menu, sections.filter((x) => !x.soon).findIndex((x) => x.page === at))
 
   const link = ({ page: to, label, icon: Icon, soon }: Section) => (
     <a
@@ -59,20 +63,20 @@ function MainMenu({ page }: { page: Page }) {
       href={href(to)}
       data-page={to}
       aria-current={page === to ? 'page' : PARENT[page] === to ? 'true' : undefined}
-      onPointerEnter={(event) => event.pointerType === 'mouse' && point(to)}
+      onPointerEnter={(event) => event.pointerType === 'mouse' && point(to, soon)}
       onPointerLeave={leave}
-      onFocus={(event) => event.currentTarget.matches(':focus-visible') && point(to)}
+      onFocus={(event) => event.currentTarget.matches(':focus-visible') && point(to, soon)}
       onBlur={leave}
     >
       <Icon size={20} strokeWidth={1.5} aria-hidden />
       {t(label)}
-      {soon ? <span className="nav-soon">{t('nav.soon')}</span> : <span className={at === to ? 'nav-dot' : 'nav-dot away'} aria-hidden><span /></span>}
+      {soon ? <span className="nav-soon">{t('nav.soon')}</span> : <svg className="nav-dot" viewBox="-3 -3 6 6" aria-hidden><path /></svg>}
     </a>
   )
   return (
     <>
       <Button className="menu-button" icon={Menu} aria-expanded={open} aria-controls="main-menu" onClick={() => setOpen(!open)}>{t('nav.open')}</Button>
-      <nav id="main-menu" className={open ? 'side-nav open' : 'side-nav'} aria-label={t('app.menu')}>
+      <nav ref={menu} id="main-menu" className={open ? 'side-nav open' : 'side-nav'} aria-label={t('app.menu')}>
         <ul>
           {OPEN.map((section) => <li key={section.page}>{link(section)}</li>)}
         </ul>
