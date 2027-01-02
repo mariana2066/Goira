@@ -58,8 +58,8 @@ const BANNER_FILES = import.meta.glob<string>('../assets/photos/banner/*.webp', 
 export const BANNER_SLIDES: { id: string; src: string; focus: number; top: number | string; video: { src: string; /** A lighter file for phones. */ small: string } }[] = [
   // The seafront in Barceloneta. Its sky is made a deeper blue, so that white text can be read on it.
   { id: 'barcelona', src: BANNER_FILES['../assets/photos/banner/barcelona.webp'], video: { src: barcelonaVideo, small: barcelonaSmall }, focus: 30, top: 100 },
-  // The Arc de Triomphe at sunset, at half speed. Only its sky is made deeper, most of all on the left, behind the text. The top stays in view: the arch stands high.
-  { id: 'paris', src: BANNER_FILES['../assets/photos/banner/paris.webp'], video: { src: parisVideo, small: parisSmall }, focus: 50, top: 0 },
+  // The Eiffel Tower at dusk, at half speed, there and back again. Only the brightest part of the sky behind the text is toned down. The top and the left stay in view: the tower's tip is there, and on phones it stands clear of the place's name.
+  { id: 'paris', src: BANNER_FILES['../assets/photos/banner/paris.webp'], video: { src: parisVideo, small: parisSmall }, focus: 0, top: 0 },
   // The opera house, at half speed, there and back again. Only its sky is made a deeper blue. The top stays in view: the statue and the roof stand there.
   { id: 'lviv', src: BANNER_FILES['../assets/photos/banner/lviv.webp'], video: { src: lvivVideo, small: lvivSmall }, focus: 30, top: 0 },
 ]
